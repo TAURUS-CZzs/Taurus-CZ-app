@@ -1,0 +1,2847 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spolek Taurus CZ z.s. | Členská aplikace</title>
+  <meta name="theme-color" content="#C81E2B">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="TAURUS CZ">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+
+  <!-- Moderní typografie: Plus Jakarta Sans + Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              red: '#C81E2B',
+              redHover: '#A81622',
+              redSoft: '#FEF2F2',
+              redBorder: '#FECACA',
+              dark: '#111318',
+              darkSoft: '#1E2028',
+              bg: '#F5F6F8',
+            }
+          },
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+          },
+          boxShadow: {
+            card: '0 4px 24px rgba(15, 23, 42, 0.05)',
+            cardHover: '0 10px 30px rgba(15, 23, 42, 0.08)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #F5F6F8;
+      color: #111318;
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      letter-spacing: -0.02em;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .app-card {
+      background: #FFFFFF;
+      border: 1px solid #E5E7EB;
+      box-shadow: 0 4px 24px rgba(15, 23, 42, 0.05);
+      border-radius: 1.25rem;
+    }
+    .glass-bar {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .hero-gradient {
+      background: linear-gradient(135deg, #111318 0%, #1E2028 65%, #2B1418 100%);
+    }
+    .member-card-gradient {
+      background: linear-gradient(135deg, #111318 0%, #1E2028 55%, #8F1520 100%);
+    }
+    .fade-in { animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .spinner {
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #FFFFFF;
+      border-radius: 50%;
+      width: 16px;
+      height: 16px;
+      animation: spin 0.7s linear infinite;
+      display: inline-block;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-brand-bg text-brand-dark antialiased pb-24">
+
+  <!-- ==================== HORNÍ STICKY LIŠTA ==================== -->
+  <header class="glass-bar border-b border-slate-200/80 sticky top-0 z-40">
+    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <button onclick="navigateTo('home')" class="flex items-center gap-2.5 text-left group shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-brand-dark text-white p-1.5 flex items-center justify-center shadow-sm group-hover:bg-brand-red transition" data-bull-logo="white"></div>
+        <div class="leading-tight">
+          <div class="font-display font-extrabold text-base sm:text-lg text-brand-dark tracking-tight">TAURUS <span class="text-brand-red">CZ</span></div>
+          <div class="text-[11px] font-medium text-slate-500 -mt-0.5">z.s.</div>
+        </div>
+      </button>
+
+      <div id="header-right" class="flex items-center gap-2">
+        <div class="h-8 w-24 rounded-full bg-slate-200 animate-pulse"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== BANNER ČEKAJÍCÍHO SCHVÁLENÍ ==================== -->
+  <div id="pending-banner" class="hidden bg-amber-50 border-b border-amber-200 text-amber-900">
+    <div class="max-w-5xl mx-auto px-4 py-2.5 text-xs sm:text-sm font-medium flex items-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
+      <span>Váš účet čeká na schválení administrátorem (Jiří Zientek). Do schválení se zobrazují ceny pro kategorii Ostatní (+20 %).</span>
+    </div>
+  </div>
+
+  <!-- ==================== HLAVNÍ OBSAH ==================== -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+
+    <!-- 1. DOMŮ -->
+    <section id="tab-home" class="tab-content fade-in space-y-8">
+      <div class="hero-gradient rounded-3xl p-6 sm:p-10 text-white relative overflow-hidden shadow-lg">
+        <div class="absolute -right-8 -bottom-10 w-64 h-64 opacity-[0.07] pointer-events-none select-none" data-bull-logo="white"></div>
+        <div class="relative z-10 space-y-6">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-white/90">
+              <span class="w-2 h-2 rounded-full bg-brand-red"></span>
+              <span id="home-founded-badge">Založeno 1. 7. 2026</span>
+            </span>
+            <span id="home-ico-badge" class="inline-flex items-center px-3 py-1 rounded-full bg-brand-red/20 border border-brand-red/40 text-xs font-semibold text-red-200">
+              IČO 29843154
+            </span>
+          </div>
+
+          <div class="max-w-2xl space-y-3">
+            <h1 id="home-title" class="font-display font-extrabold text-3xl sm:text-4xl lg:text-5xl tracking-tight leading-tight">
+              Spolek Taurus <span class="text-brand-red">CZ</span> z.s.
+            </h1>
+            <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+              Sdružujeme lidi narozené ve znamení Býka. Budujeme přátelskou komunitu, pořádáme srazy a společenské akce napříč republikou a přinášíme členům reálné výhody.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap gap-3">
+            <button onclick="navigateTo('membership')" class="px-5 py-2.5 bg-brand-red hover:bg-brand-redHover text-white font-semibold text-sm rounded-xl transition shadow-sm">
+              Stát se členem
+            </button>
+            <button onclick="navigateTo('events')" class="px-5 py-2.5 bg-white/10 hover:bg-white/20 text-white font-semibold text-sm rounded-xl border border-white/15 transition">
+              Kalendář akcí
+            </button>
+          </div>
+
+          <div id="home-stats" class="grid grid-cols-3 gap-3 pt-2"></div>
+        </div>
+      </div>
+
+      <!-- PWA Instalační karta -->
+      <div id="pwa-install-card" class="app-card p-5 flex flex-col sm:flex-row items-center justify-between gap-4 border-brand-redBorder/60">
+        <div class="flex items-center gap-4 text-center sm:text-left">
+          <div class="w-14 h-14 rounded-2xl bg-white border border-slate-200 shadow-sm p-2 flex items-center justify-center shrink-0">
+            <div class="w-full h-full" data-bull-logo="black"></div>
+          </div>
+          <div class="space-y-0.5">
+            <div class="text-xs font-semibold text-brand-red">Aplikace do mobilu i PC</div>
+            <h2 class="font-display font-bold text-base sm:text-lg text-brand-dark">Mějte TAURUS CZ přímo na ploše</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Nainstalujte si aplikaci jedním kliknutím. Na ploše se zobrazí s naším logem Býka.</p>
+          </div>
+        </div>
+        <button id="pwa-install-btn" onclick="handlePwaInstallClick()" class="w-full sm:w-auto shrink-0 px-5 py-2.5 bg-brand-red hover:bg-brand-redHover text-white font-semibold text-sm rounded-xl transition shadow-sm">
+          Nainstalovat aplikaci na plochu
+        </button>
+      </div>
+
+      <!-- Novinky ze stáda -->
+      <div class="space-y-4">
+        <div>
+          <h2 class="font-display font-bold text-xl sm:text-2xl text-brand-dark">Novinky ze stáda</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Aktuální dění, oznámení a pozvánky</p>
+        </div>
+        <div id="home-news" class="grid md:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- Stupně registrace a cenové výhody -->
+      <div class="space-y-4">
+        <div>
+          <h2 class="font-display font-bold text-xl sm:text-2xl text-brand-dark">Stupně registrace &amp; cenové výhody</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Férový ceník pro všechny akce i klubový merch</p>
+        </div>
+        <div class="grid md:grid-cols-3 gap-4">
+          <div class="app-card p-5 flex flex-col justify-between gap-4 border-brand-redBorder bg-gradient-to-b from-brand-redSoft/40 to-white">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-display font-bold text-base text-brand-dark">Člen TAURUS CZ</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-brand-red text-white text-xs font-bold tabular-nums">0 %</span>
+              </div>
+              <div class="text-xs font-medium text-brand-red">Narozen 21. 4. – 20. 5. + schválené členství</div>
+              <p class="text-sm text-slate-600 leading-relaxed">Základní nejvýhodnější cena na akce i v Shopu, sbírání věrnostních bodů a hlasovací právo ve Spolku.</p>
+            </div>
+            <button onclick="navigateTo('membership')" class="w-full py-2.5 bg-brand-red hover:bg-brand-redHover text-white text-xs font-semibold rounded-xl transition">Zjistit více o členství</button>
+          </div>
+          <div class="app-card p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-display font-bold text-base text-brand-dark">Býk – nečlen</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-slate-900 text-white text-xs font-bold tabular-nums">+10 %</span>
+              </div>
+              <div class="text-xs font-medium text-slate-500">Narozen 21. 4. – 20. 5. (bez členství)</div>
+              <p class="text-sm text-slate-600 leading-relaxed">Pro všechny Býky, kteří zatím nejsou řádnými členy Spolku. Zvýhodněná cena +10 % po schválení účtu.</p>
+            </div>
+            <button onclick="openAuthModal('register')" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-xl transition">Registrovat se</button>
+          </div>
+          <div class="app-card p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-display font-bold text-base text-brand-dark">Ostatní (Nebýk)</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold tabular-nums">+20 %</span>
+              </div>
+              <div class="text-xs font-medium text-slate-500">Ostatní znamení &amp; hosté</div>
+              <p class="text-sm text-slate-600 leading-relaxed">Partneři, rodina a přátelé našeho stáda. Jste vždy srdečně vítáni na společných akcích i v Bejk Shopu.</p>
+            </div>
+            <button onclick="openAuthModal('register')" class="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-brand-dark text-xs font-semibold rounded-xl transition">Registrovat se</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. ČLENSTVÍ -->
+    <section id="tab-membership" class="tab-content hidden fade-in space-y-6">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <span class="text-xs font-semibold text-brand-red uppercase tracking-wider">Pravidla &amp; přihláška</span>
+          <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-brand-dark">Členství ve Spolku</h1>
+        </div>
+        <button onclick="openBylawsModal()" class="px-4 py-2.5 bg-white hover:bg-slate-50 border border-slate-200 text-brand-dark text-xs font-semibold rounded-xl shadow-sm transition">
+          Přečíst úplné znění Stanov
+        </button>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-5">
+        <div class="app-card p-6 space-y-4">
+          <h2 class="font-display font-bold text-lg text-brand-dark">Podmínky vzniku &amp; příspěvky</h2>
+          <ul class="space-y-3 text-sm text-slate-600 leading-relaxed">
+            <li class="flex gap-2.5"><span class="text-brand-red font-bold">•</span><span><strong class="text-brand-dark">Věk:</strong> Členem se může stát fyzická osoba starší 18 let. U mladších osob je potřeba svolení alespoň jednoho zákonného zástupce (člen pod 18 let je zproštěn platby členských poplatků).</span></li>
+            <li class="flex gap-2.5"><span class="text-brand-red font-bold">•</span><span><strong class="text-brand-dark">Přijetí:</strong> Členství vzniká podáním přihlášky Radě Spolku, která rozhoduje o přijetí (v aplikaci potvrzuje administrátor).</span></li>
+            <li class="flex gap-2.5"><span class="text-brand-red font-bold">•</span><span><strong class="text-brand-dark">Roční příspěvek:</strong> <span class="px-2 py-0.5 rounded-full bg-brand-redSoft text-brand-red font-bold text-xs tabular-nums">200 Kč / kalendářní rok</span> (splatný od roku 2027, vždy do konce března).</span></li>
+            <li class="flex gap-2.5"><span class="text-brand-red font-bold">•</span><span><strong class="text-brand-dark">1. rok zdarma:</strong> První kalendářní rok po vstupu člena do Spolku je bezplatný.</span></li>
+          </ul>
+        </div>
+
+        <div class="app-card p-6 space-y-4">
+          <h2 class="font-display font-bold text-lg text-brand-dark">Práva a povinnosti ve stádu</h2>
+          <div class="space-y-3 text-sm text-slate-600">
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider text-brand-red mb-1.5">Práva člena</div>
+              <ul class="space-y-1.5">
+                <li>• Podílet se na činnosti Spolku a svými podněty přispívat k jeho rozvoji.</li>
+                <li>• Volit orgány Spolku a být volen do orgánů Spolku.</li>
+              </ul>
+            </div>
+            <div class="pt-3 border-t border-slate-100">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Povinnosti člena</div>
+              <ul class="space-y-1.5">
+                <li>• Dodržovat stanovy a svědomitě vykonávat svěřené funkce.</li>
+                <li>• Aktivní fyzická účast na <strong class="text-brand-dark">minimálně 1 akci ročně</strong> (Rada může v opodstatněných důvodech udělit výjimku).</li>
+                <li>• Řádně platit členské příspěvky ve stanoveném termínu.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dynamická akční karta pro přihlášku / stav členství -->
+      <div id="membership-action-card" class="app-card p-6 sm:p-8"></div>
+    </section>
+
+    <!-- 3. KALENDÁŘ AKCÍ -->
+    <section id="tab-events" class="tab-content hidden fade-in space-y-6">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <span class="text-xs font-semibold text-brand-red uppercase tracking-wider">Srazy &amp; setkání</span>
+          <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-brand-dark">Kalendář akcí</h1>
+        </div>
+        <div class="inline-flex p-1 bg-slate-200/80 rounded-xl">
+          <button onclick="setEventFilter('upcoming')" id="ev-btn-upcoming" class="px-4 py-1.5 text-xs font-semibold rounded-lg transition">Připravované</button>
+          <button onclick="setEventFilter('past')" id="ev-btn-past" class="px-4 py-1.5 text-xs font-semibold rounded-lg transition">Proběhlé</button>
+        </div>
+      </div>
+      <div id="events-list" class="grid md:grid-cols-2 gap-5"></div>
+    </section>
+
+    <!-- 4. SHOP -->
+    <section id="tab-shop" class="tab-content hidden fade-in space-y-6">
+      <div>
+        <span class="text-xs font-semibold text-brand-red uppercase tracking-wider">Klubový merch</span>
+        <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-brand-dark">Bejk Shop</h1>
+      </div>
+      <div id="shop-container" class="space-y-6"></div>
+    </section>
+
+    <!-- 5. ČLENSKÁ SEKCE -->
+    <section id="tab-member" class="tab-content hidden fade-in space-y-6">
+      <div>
+        <span class="text-xs font-semibold text-brand-red uppercase tracking-wider">Moje konto &amp; body</span>
+        <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-brand-dark">Členská sekce</h1>
+      </div>
+      <div id="member-container"></div>
+    </section>
+
+    <!-- 6. KONTAKTY -->
+    <section id="tab-contact" class="tab-content hidden fade-in space-y-8">
+      <div>
+        <span class="text-xs font-semibold text-brand-red uppercase tracking-wider">Spojení na Spolek</span>
+        <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-brand-dark">Kontakty &amp; Rada Spolku</h1>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-5 app-card p-6 space-y-4" id="contact-official"></div>
+        <div class="lg:col-span-7 app-card p-6 space-y-4">
+          <div>
+            <h2 class="font-display font-bold text-lg text-brand-dark">Kontaktní formulář</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Dotaz se uloží do administrace a otevře se e-mail na Spolek v kopii na <strong class="text-slate-700">zientek.jiri@gmail.com</strong>.</p>
+          </div>
+          <form id="contact-form" class="space-y-3">
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Jméno *</label>
+                <input type="text" id="cf-name" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:bg-white focus:border-brand-red focus:outline-none">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">E-mail *</label>
+                <input type="email" id="cf-email" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:bg-white focus:border-brand-red focus:outline-none">
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Zpráva *</label>
+              <textarea id="cf-msg" rows="4" required placeholder="Váš dotaz ke členství, akci nebo merchu..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:bg-white focus:border-brand-red focus:outline-none"></textarea>
+            </div>
+            <button type="submit" id="cf-submit-btn" class="px-6 py-2.5 bg-brand-red hover:bg-brand-redHover text-white font-semibold text-sm rounded-xl transition shadow-sm flex items-center gap-2">
+              <span>Odeslat dotaz</span>
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <h2 class="font-display font-bold text-xl text-brand-dark">Rada Spolku</h2>
+        <div id="board-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== DOLNÍ NAVIGAČNÍ LIŠTA ==================== -->
+  <nav class="fixed bottom-0 left-0 right-0 z-40 glass-bar border-t border-slate-200/90">
+    <div id="bottom-nav" class="max-w-5xl mx-auto flex items-center justify-around px-2 py-1.5"></div>
+  </nav>
+
+  <!-- ==================== FULL-SCREEN ADMIN OVERLAY ==================== -->
+  <div id="admin-overlay" class="fixed inset-0 z-50 bg-brand-bg hidden overflow-y-auto">
+    <div class="sticky top-0 z-20 glass-bar border-b border-slate-200">
+      <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-brand-red text-white p-1.5" data-bull-logo="white"></div>
+          <div>
+            <div class="font-display font-extrabold text-base text-brand-dark leading-tight">Admin Panel</div>
+            <div id="admin-role-badge" class="text-[11px] font-semibold text-brand-red"></div>
+          </div>
+        </div>
+        <button onclick="closeAdminPanel()" class="px-4 py-2 bg-brand-dark hover:bg-slate-800 text-white text-xs font-semibold rounded-xl transition">
+          Zavřít Admin &times;
+        </button>
+      </div>
+      <div class="max-w-5xl mx-auto px-4 pb-3 flex gap-2 overflow-x-auto hide-scrollbar" id="admin-subtabs">
+        <button data-admintab="users" class="admintab-btn px-3.5 py-1.5 text-xs font-semibold rounded-xl border whitespace-nowrap transition">1. Členové &amp; Schvalování</button>
+        <button data-admintab="points" class="admintab-btn px-3.5 py-1.5 text-xs font-semibold rounded-xl border whitespace-nowrap transition">2. Body &amp; Výhody</button>
+        <button data-admintab="events" class="admintab-btn px-3.5 py-1.5 text-xs font-semibold rounded-xl border whitespace-nowrap transition">3. Akce &amp; Přihlášky</button>
+        <button data-admintab="news" class="admintab-btn px-3.5 py-1.5 text-xs font-semibold rounded-xl border whitespace-nowrap transition">4. Novinky &amp; Statistiky</button>
+        <button data-admintab="shop" class="admintab-btn px-3.5 py-1.5 text-xs font-semibold rounded-xl border whitespace-nowrap transition">5. Bejk Shop</button>
+        <button data-admintab="contacts" class="admintab-btn px-3.5 py-1.5 text-xs font-semibold rounded-xl border whitespace-nowrap transition">6. Kontakty, Rada &amp; Dotazy</button>
+      </div>
+    </div>
+    <div id="admin-content" class="max-w-5xl mx-auto px-4 py-6 space-y-5 pb-16"></div>
+  </div>
+
+  <!-- ==================== MODAL: PŘIHLÁŠENÍ & REGISTRACE (OSTRÉ FIREBASE AUTH) ==================== -->
+  <div id="auth-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4" onclick="if(event.target===this) closeAuthModal()">
+    <div class="bg-white rounded-3xl w-full max-w-md p-6 max-h-[92vh] overflow-y-auto space-y-5 shadow-2xl border border-slate-200">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-brand-dark p-1.5" data-bull-logo="white"></div>
+          <span class="font-display font-extrabold text-lg">TAURUS <span class="text-brand-red">CZ</span></span>
+        </div>
+        <button onclick="closeAuthModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500 text-xl">&times;</button>
+      </div>
+
+      <div class="grid grid-cols-2 p-1 bg-slate-100 rounded-xl">
+        <button onclick="switchAuthModalTab('login')" id="m-tab-login" class="py-2 text-xs font-semibold rounded-lg transition">Přihlášení</button>
+        <button onclick="switchAuthModalTab('register')" id="m-tab-register" class="py-2 text-xs font-semibold rounded-lg transition">Registrace</button>
+      </div>
+
+      <div id="auth-error-box" class="hidden p-3 rounded-xl bg-brand-redSoft border border-brand-redBorder text-xs font-medium text-brand-red"></div>
+
+      <!-- TAB 1: PŘIHLÁŠENÍ -->
+      <div id="m-login-pane" class="space-y-4">
+        <button type="button" onclick="handleGoogleSignIn()" class="w-full py-2.5 px-4 bg-white hover:bg-slate-50 text-brand-dark font-semibold text-sm rounded-xl border border-slate-300 shadow-sm flex items-center justify-center gap-2.5 transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"/><path fill="#FBBC05" d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 000 10.76l3.98-3.09z"/><path fill="#EA4335" d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
+          <span>Pokračovat přes Google</span>
+        </button>
+
+        <div class="relative flex items-center py-1">
+          <div class="flex-grow border-t border-slate-200"></div>
+          <span class="shrink mx-3 text-xs text-slate-400">nebo e-mailem</span>
+          <div class="flex-grow border-t border-slate-200"></div>
+        </div>
+
+        <form id="modal-login-form" class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">E-mail *</label>
+            <input type="email" id="login-email-input" required placeholder="vas@email.cz" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:bg-white focus:border-brand-red focus:outline-none">
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-xs font-semibold text-slate-700">Heslo *</label>
+              <button type="button" onclick="handlePasswordReset()" class="text-xs font-semibold text-brand-red hover:underline">Zapomenuté heslo?</button>
+            </div>
+            <input type="password" id="login-pass-input" required placeholder="••••••••" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:bg-white focus:border-brand-red focus:outline-none">
+          </div>
+          <button type="submit" id="login-submit-btn" class="w-full py-2.5 bg-brand-red hover:bg-brand-redHover text-white font-semibold text-sm rounded-xl transition flex items-center justify-center gap-2">
+            <span>Přihlásit se</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- TAB 2: REGISTRACE -->
+      <div id="m-register-pane" class="hidden space-y-4">
+        <button type="button" onclick="handleGoogleSignIn()" class="w-full py-2.5 px-4 bg-white hover:bg-slate-50 text-brand-dark font-semibold text-sm rounded-xl border border-slate-300 shadow-sm flex items-center justify-center gap-2.5 transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"/><path fill="#FBBC05" d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 000 10.76l3.98-3.09z"/><path fill="#EA4335" d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
+          <span>Registrovat se přes Google</span>
+        </button>
+
+        <div class="relative flex items-center py-0.5">
+          <div class="flex-grow border-t border-slate-200"></div>
+          <span class="shrink mx-3 text-xs text-slate-400">nebo e-mailem</span>
+          <div class="flex-grow border-t border-slate-200"></div>
+        </div>
+
+        <form id="modal-register-form" class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Jméno a příjmení nebo přezdívka *</label>
+            <input type="text" id="reg-name" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:bg-white focus:border-brand-red focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">E-mail *</label>
+            <input type="email" id="reg-email" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:bg-white focus:border-brand-red focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Heslo (min. 6 znaků) *</label>
+            <input type="password" id="reg-pass" required minlength="6" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:bg-white focus:border-brand-red focus:outline-none">
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Telefon *</label>
+              <input type="tel" id="reg-phone" required placeholder="+420 ..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:bg-white focus:border-brand-red focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Datum narození *</label>
+              <input type="date" id="reg-dob" required oninput="updateLiveZodiacHint(this, 'modal-zodiac-hint')" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:bg-white focus:border-brand-red focus:outline-none">
+            </div>
+          </div>
+          <div id="modal-zodiac-hint" class="text-xs font-semibold hidden"></div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <label class="flex items-start gap-2 cursor-pointer text-sm font-semibold text-brand-dark">
+              <input type="checkbox" id="reg-want-member" class="mt-0.5 w-4 h-4 accent-brand-red rounded">
+              <span>Chci být členem TAURUS CZ z.s.</span>
+            </label>
+            <p class="text-[11px] text-slate-500 leading-relaxed">Roční členský příspěvek 200 Kč od následujícího kalendářního roku (1. rok zdarma). Podléhá schválení Radou / administrátorem.</p>
+          </div>
+          <button type="submit" id="reg-submit-btn" class="w-full py-2.5 bg-brand-red hover:bg-brand-redHover text-white font-semibold text-sm rounded-xl transition flex items-center justify-center gap-2">
+            <span>Vytvořit účet</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: DOKONČENÍ GOOGLE PROFILU ==================== -->
+  <div id="complete-profile-modal" class="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-md p-6 space-y-4 shadow-2xl border border-slate-200">
+      <div>
+        <span class="text-xs font-semibold text-brand-red">Poslední krok</span>
+        <h3 class="font-display font-bold text-xl text-brand-dark">Dokončení registrace profilu</h3>
+        <p class="text-xs text-slate-500 mt-1">Pro správné přiřazení cenové kategorie a kontakt prosím doplňte tyto údaje.</p>
+      </div>
+      <form id="complete-profile-form" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Jméno a příjmení nebo přezdívka *</label>
+          <input type="text" id="cp-name" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Telefon *</label>
+          <input type="tel" id="cp-phone" required placeholder="+420 777 123 456" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Datum narození *</label>
+          <input type="date" id="cp-dob" required oninput="updateLiveZodiacHint(this, 'cp-zodiac-hint')" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm">
+          <div id="cp-zodiac-hint" class="text-xs mt-1 font-semibold hidden"></div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+          <label class="flex items-start gap-2 cursor-pointer text-sm font-semibold text-brand-dark">
+            <input type="checkbox" id="cp-want-member" class="mt-0.5 w-4 h-4 accent-brand-red rounded">
+            <span>Chci být členem TAURUS CZ z.s.</span>
+          </label>
+          <p class="text-[11px] text-slate-500">1. rok zdarma, dále 200 Kč/rok. Schvaluje administrátor.</p>
+        </div>
+        <button type="submit" id="cp-submit-btn" class="w-full py-2.5 bg-brand-red hover:bg-brand-redHover text-white font-semibold text-sm rounded-xl transition">
+          Uložit a pokračovat
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ÚPLNÉ ZNĚNÍ STANOV ==================== -->
+  <div id="bylaws-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4" onclick="if(event.target===this) closeBylawsModal()">
+    <div class="bg-white rounded-3xl w-full max-w-2xl p-6 sm:p-8 max-h-[88vh] overflow-y-auto space-y-5 shadow-2xl border border-slate-200">
+      <div class="flex items-start justify-between border-b border-slate-100 pb-4">
+        <div>
+          <span class="text-xs font-semibold text-brand-red uppercase tracking-wider">Oficiální dokument</span>
+          <h3 class="font-display font-bold text-xl text-brand-dark">STANOVY Spolku „TAURUS CZ“</h3>
+        </div>
+        <button onclick="closeBylawsModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500 text-xl">&times;</button>
+      </div>
+      <div class="space-y-4 text-sm text-slate-600 leading-relaxed">
+        <div>
+          <h4 class="font-display font-bold text-brand-dark">1. Název a Sídlo</h4>
+          <p>Název: <strong>TAURUS CZ z. s.</strong><br>Sídlo: <strong>Jánská 115, 281 63, Kostelec nad Černými lesy</strong>.</p>
+        </div>
+        <div>
+          <h4 class="font-display font-bold text-brand-dark">2. Účel a hlavní činnost spolku</h4>
+          <p>Sdružování osob narozených ve znamení Býka za účelem osobního rozvoje a budování komunity. Pořádání kulturních, společenských a vzdělávacích akcí (semináře, srazy, workshopy). Pořádání dětských společenských akcí, táborů a jiných aktivit pro děti a mládež. Vzájemná sociální a lidská podpora členů v tíživých životních situacích (tzv. svépomocná skupina). Sdílení odborných znalostí: Vzdělávání v oborech dle profesního zaměření jednotlivých členů. Osvětová činnost: Popularizace vlastností a hodnot spojených se symbolem býka (vytrvalost, stabilita, praktičnost). Místní sekce: Spolek má možnost zřizovat pobočné spolky či místní sekce. Podpora lokální ekonomiky: Vytvoření sítě podnikatelů, kteří v rámci spolku poskytují slevy nebo prioritní služby.</p>
+        </div>
+        <div>
+          <h4 class="font-display font-bold text-brand-dark">3. Orgány spolku</h4>
+          <p><strong>Statutární orgán – Rada:</strong> 3 členové (Předseda, 2 místopředsedové z toho jeden pokladník). Ve věcech organizačních jednají členové rady samostatně, pro jednání financí je potřeba vždy minimálně 2 osob.<br><strong>Poradní orgán – Členská schůze:</strong> Svolávána Radou nejméně 1× ročně alespoň 14 dnů předem.<br><strong>Pracovní skupina:</strong> Výkonný orgán pro konkrétní projekty a akce.<br><strong>Budoucí orgán – Krajská rada:</strong> Poradní orgán vedoucích místních sekcí.</p>
+        </div>
+        <div>
+          <h4 class="font-display font-bold text-brand-dark">4. Vznik a zánik členství, práva a povinnosti členů</h4>
+          <p>Členem Spolku se může stát jakákoliv fyzická osoba starší 18 let (u mladších je potřeba svolení alespoň jednoho zákonného zástupce, člen pod 18 let je zproštěn platby poplatků). Členství vzniká podáním přihlášky Radě Spolku a zaplacením ročního příspěvku. Seznam členů vede pokladník, přístup ke kompletním údajům má pouze Rada Spolku; jmenný seznam bez osobních údajů je zpřístupněn členům na vyžádání. Nakládání s osobními daty probíhá v souladu se zákonem č. 101/2000 Sb. a GDPR (nařízení EU č. 2016/679).</p>
+          <p class="mt-2"><strong>Práva člena:</strong> Podílet se na činnosti Spolku, volit orgány Spolku, být volen do orgánů Spolku, svými připomínkami a podněty přispět ke zlepšení činnosti.<br><strong>Povinnosti člena:</strong> Dodržování stanov, aktivní fyzická účast na minimálně 1 akci za rok (Rada může udělit výjimku), svědomité vykonávání funkcí, placení členských příspěvků.</p>
+        </div>
+        <div>
+          <h4 class="font-display font-bold text-brand-dark">5. Zásady hospodaření spolku</h4>
+          <p>Zdrojem příjmů jsou členské příspěvky, výtěžky z akcí, výnosy ze jmění a sponzorské dary. Výši příspěvků určí Rada (200 Kč/rok). Splatnost je do konce března kalendářního roku, první kalendářní rok je bezplatný. Výplaty provádí pokladník a předkládá Radě. Spolek vydává jednou ročně Výroční zprávu o činnosti a hospodaření.</p>
+        </div>
+        <div>
+          <h4 class="font-display font-bold text-brand-dark">6. Zánik spolku</h4>
+          <p>Dobrovolným rozpuštěním nebo sloučením na základě rozhodnutí Rady Spolku. Po zániku budou veškeré finanční prostředky předány charitativní organizaci vybrané Radou.</p>
+        </div>
+        <div>
+          <h4 class="font-display font-bold text-brand-dark">7. Závěrečná ustanovení</h4>
+          <p>Řídí se zákonem č. 89/2012 Sb. (občanský zákoník). Podpisová Rada Spolku: Předsedkyně <strong>Eliška Vrňáková</strong>, Místopředsedkyně <strong>Jitka Štengl Votočková</strong>, Místopředseda a pokladník <strong>Jiří Zientek</strong>.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ONLINE REGISTRACE NA AKCI ==================== -->
+  <div id="event-reg-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4" onclick="if(event.target===this) closeEventRegModal()">
+    <div class="bg-white rounded-3xl w-full max-w-md p-6 space-y-4 shadow-2xl border border-slate-200">
+      <div class="flex justify-between items-start border-b border-slate-100 pb-3">
+        <div>
+          <span class="text-xs font-semibold text-brand-red">Online registrace na akci</span>
+          <h3 id="erm-title" class="font-display font-bold text-lg text-brand-dark"></h3>
+          <div id="erm-meta" class="text-xs text-slate-500"></div>
+        </div>
+        <button onclick="closeEventRegModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500 text-xl">&times;</button>
+      </div>
+      <form id="event-reg-form" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Poznámka (počet osob, typ ubytování...)</label>
+          <textarea id="erm-note" rows="3" placeholder="např. 2 osoby, chatička / stan..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:bg-white focus:border-brand-red focus:outline-none"></textarea>
+        </div>
+        <div class="p-3.5 rounded-xl bg-brand-redSoft border border-brand-redBorder flex items-center justify-between">
+          <span class="text-xs font-semibold text-brand-red">Vaše cena:</span>
+          <span id="erm-price" class="font-display font-bold text-base text-brand-red tabular-nums"></span>
+        </div>
+        <button type="submit" id="erm-submit-btn" class="w-full py-2.5 bg-brand-red hover:bg-brand-redHover text-white font-semibold text-sm rounded-xl transition">Potvrdit přihlášku</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: PWA INSTALAČNÍ PRŮVODCE ==================== -->
+  <div id="pwa-install-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4" onclick="if(event.target===this) closePwaModal()">
+    <div class="bg-white rounded-3xl w-full max-w-lg p-6 max-h-[92vh] overflow-y-auto space-y-5 shadow-2xl border border-slate-200">
+      <div class="flex items-start justify-between border-b border-slate-100 pb-3">
+        <div>
+          <span class="text-xs font-semibold text-brand-red">Instalace aplikace</span>
+          <h3 class="font-display font-bold text-xl text-brand-dark">Nainstalovat TAURUS CZ na plochu</h3>
+        </div>
+        <button onclick="closePwaModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500 text-xl">&times;</button>
+      </div>
+      <div class="flex flex-col items-center text-center gap-2 py-4 bg-slate-50 rounded-2xl border border-slate-100">
+        <div class="w-20 h-20 rounded-2xl bg-white border border-slate-200 shadow-md p-2.5 flex items-center justify-center">
+          <img id="pwa-preview-img" src="" alt="Ikona TAURUS CZ" class="w-full h-full object-contain">
+        </div>
+        <div class="text-xs font-bold text-brand-dark">TAURUS CZ</div>
+      </div>
+      <div class="grid grid-cols-3 p-1 bg-slate-100 rounded-xl">
+        <button onclick="setPwaGuideTab('android')" id="pwa-tab-android" class="py-1.5 text-xs font-semibold rounded-lg transition">Android</button>
+        <button onclick="setPwaGuideTab('ios')" id="pwa-tab-ios" class="py-1.5 text-xs font-semibold rounded-lg transition">iPhone / iPad</button>
+        <button onclick="setPwaGuideTab('desktop')" id="pwa-tab-desktop" class="py-1.5 text-xs font-semibold rounded-lg transition">PC / Mac</button>
+      </div>
+      <div id="pwa-guide-content" class="text-sm space-y-2 p-4 rounded-2xl bg-slate-50 border border-slate-200/80 text-slate-600"></div>
+      <div class="border-t border-slate-100 pt-4 space-y-2">
+        <div class="text-xs font-semibold text-slate-500">Ikony k nahrání na GitHub (vedle index.html):</div>
+        <div class="grid grid-cols-3 gap-2">
+          <button onclick="downloadPwaIcon(192, 'icon-192.png')" class="px-2.5 py-2 bg-brand-dark hover:bg-slate-800 text-white text-[11px] font-semibold rounded-xl transition">↓ icon-192.png</button>
+          <button onclick="downloadPwaIcon(512, 'icon-512.png')" class="px-2.5 py-2 bg-brand-dark hover:bg-slate-800 text-white text-[11px] font-semibold rounded-xl transition">↓ icon-512.png</button>
+          <button onclick="downloadPwaIcon(180, 'apple-touch-icon.png')" class="px-2.5 py-2 bg-brand-red hover:bg-brand-redHover text-white text-[11px] font-semibold rounded-xl transition">↓ apple-180.png</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST ==================== -->
+  <div id="toast" class="fixed bottom-20 right-4 z-[70] hidden max-w-sm bg-brand-dark text-white px-4 py-3 rounded-2xl shadow-xl text-sm font-medium fade-in flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-brand-red shrink-0"></span>
+    <span id="toast-text"></span>
+  </div>
+
+  <!-- ==================== FIREBASE v10.14.1 MODULAR SDK & APLIKAČNÍ LOGIKA ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getAuth, onAuthStateChanged, signInWithEmailAndPassword,
+      createUserWithEmailAndPassword, signInWithPopup, GoogleAuthProvider,
+      sendPasswordResetEmail, signOut
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc,
+      collection, query, where, onSnapshot
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    // Produkční konfigurace Firebase projektu Bejkarna
+    const firebaseConfig = {
+      apiKey: "AIzaSyCiDlmWx4LPHKSnPeQgg9ythk_soY5p81M",
+      authDomain: "bejkarna-86efd.firebaseapp.com",
+      projectId: "bejkarna-86efd",
+      storageBucket: "bejkarna-86efd.firebasestorage.app",
+      messagingSenderId: "183363154146",
+      appId: "1:183363154146:web:dc76df0c01ebcd243a6ebb",
+      measurementId: "G-SXPDLWEBMK"
+    };
+
+    const SUPER_ADMIN_EMAIL = 'zientek.jiri@gmail.com';
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const googleProvider = new GoogleAuthProvider();
+
+    // Přesné SVG logo Býka
+    const DEFAULT_BULL_SVG = (color) => `
+      <svg viewBox="0 0 220 205" class="w-full h-full" fill="${color}" xmlns="http://www.w3.org/2000/svg">
+        <path d="M104 74 C90 60 46 66 28 45 C17 32 25 14 37 2 C15 15 -2 40 2 62 C8 82 54 88 76 105 L85 114 C89 124 89 152 86 164 L104 179 Z"/>
+        <path d="M116 74 C130 60 174 66 192 45 C203 32 195 14 183 2 C205 15 222 40 218 62 C212 82 166 88 144 105 L135 114 C131 124 131 152 134 164 L116 179 Z"/>
+        <path d="M55 104 C50 116 53 128 66 135 C74 140 77 148 80 156 C84 144 82 130 76 122 C70 114 63 112 55 104 Z"/>
+        <path d="M165 104 C170 116 167 128 154 135 C146 140 143 148 140 156 C136 144 138 130 144 122 C150 114 157 112 165 104 Z"/>
+        <path d="M80 174 L103 196 C104 202 98 205 90 202 L78 182 Z"/>
+        <path d="M140 174 L117 196 C116 202 122 205 130 202 L142 182 Z"/>
+      </svg>
+    `;
+
+    // Výchozí veřejná data (zobrazí se návštěvníkům před prvním seedem admina)
+    const FALLBACK_SETTINGS = {
+      clubName: 'Spolek Taurus CZ z.s.',
+      ico: '29843154',
+      founded: '1. 7. 2026',
+      seat: 'Jánská 115, 281 63 Kostelec nad Černými lesy',
+      web: 'www.taurus-cz.cz',
+      email: 'spolektuaruscz@gmail.com',
+      bankAccount: '2503578153 / 2010 (Fio banka)',
+      bankUrl: 'https://ib.fio.cz/ib/transparent?a=2503578153',
+      statsMembers: 38,
+      statsEvents2026: 5,
+      statsUpcoming: 3,
+      shopPreparing: true,
+      customLogoDataUrl: ''
+    };
+    const FALLBACK_NEWS = [
+      { id: 'n1', title: 'Ostrý start členské aplikace TAURUS CZ', date: '28. 12. 2026', category: 'Novinka', summary: 'Aplikace je spuštěna! Registrujte se přes Google nebo e-mail a získejte přístup k akcím i bodovému programu.' },
+      { id: 'n2', title: 'Přihlášky na Zimní sraz 2027', date: '15. 12. 2026', category: 'Akce', summary: 'Chata Křečanka čeká! Přihlaste se online v sekci Kalendář akcí za členskou cenu.' },
+      { id: 'n3', title: 'Členské příspěvky na rok 2027', date: '01. 12. 2026', category: 'Členství', summary: 'Roční příspěvek 200 Kč je splatný do konce března 2027. První kalendářní rok po vstupu je zdarma.' }
+    ];
+    const FALLBACK_EVENTS = [
+      { id: 'e1', title: 'Zimní sraz – Chata Křečanka', date: '5.–7. 2. 2027', location: 'Staré Křečany', status: 'upcoming', basePrice: 1000, customPriceText: '', description: 'Zimní víkendové setkání stáda na severu Čech. Společné večery, výlety a přátelská atmosféra.' },
+      { id: 'e2', title: 'Velká Bejkárna 2027', date: '23.–25. 4. 2027', location: 'A.T.C. Autokemp Golf Poděbrady', status: 'upcoming', basePrice: 0, customPriceText: 'Cena dle typu ubytování', description: 'Největší celorepublikové setkání lidí ve znamení Býka! Soutěže, program a oslava našeho znamení.' },
+      { id: 'e3', title: 'Jarní setkání – Vigvam Kemp', date: '21.–23. 5. 2027', location: 'Němčice u Kolína', status: 'upcoming', basePrice: 1000, customPriceText: '', description: 'Jarní víkendové setkání členů i přátel Spolku v kempu Vigvam.' },
+      { id: 'e4', title: 'Ustavující schůze Spolku TAURUS CZ z.s.', date: '30. 5. 2026', location: 'Černokostelecký pivovar', status: 'past', basePrice: 0, customPriceText: 'Proběhlá schůze', description: 'Založení Spolku, schválení stanov a volba první Rady Spolku.' },
+      { id: 'e5', title: 'Pastva 2026', date: '2026', location: 'Poděbrady', status: 'past', basePrice: 1000, customPriceText: '', description: 'Legendární setkání Býků se zápisem do knihy rekordů.' },
+      { id: 'e6', title: 'After Pastva 2026', date: '2026', location: 'Kostelec nad Černými lesy', status: 'past', basePrice: 500, customPriceText: '', description: 'Navazující setkání stáda v Kostelci nad Černými lesy.' },
+      { id: 'e7', title: 'Býci na víně 2026', date: '2026', location: 'Jižní Morava', status: 'past', basePrice: 900, customPriceText: '', description: 'Podzimní setkání na Moravě s posezením ve vinném sklípku.' }
+    ];
+    const FALLBACK_SHOP = [
+      { id: 's1', name: 'Tričko TAURUS CZ', description: 'Kvalitní bavlněné tričko s logem Býka.', basePrice: 490, sizes: 'S, M, L, XL, XXL', colors: 'Černá, Bílá', available: true },
+      { id: 's2', name: 'Zápisník Býka', description: 'Pevný zápisník A5 s klubovým logem.', basePrice: 220, sizes: 'A5', colors: 'Černá, Červená', available: true },
+      { id: 's3', name: 'Plátěná taška Stádo', description: 'Pevná bavlněná taška na každý den.', basePrice: 190, sizes: 'Univerzální', colors: 'Černá', available: true }
+    ];
+    const FALLBACK_REWARDS = [
+      { id: 'r1', pointsCost: 100, title: 'Sleva 5 % v e-shopu', category: 'E-shop', description: 'Jednorázová sleva 5 % na objednávku v Bejk Shopu.' },
+      { id: 'r2', pointsCost: 200, title: 'Sleva 10 % v e-shopu', category: 'E-shop', description: 'Jednorázová sleva 10 % na objednávku v Bejk Shopu.' },
+      { id: 'r3', pointsCost: 100, title: 'Sleva 5 % na akce spolku', category: 'Akce', description: 'Sleva 5 % z ceny vybrané akce Spolku.' },
+      { id: 'r4', pointsCost: 200, title: 'Sleva 10 % na akce spolku', category: 'Akce', description: 'Sleva 10 % z ceny vybrané akce Spolku.' }
+    ];
+    const FALLBACK_COUNCIL = [
+      { id: 'c1', name: 'Eliška Vrňáková', role: 'Předsedkyně', bio: 'Zakládající členka a předsedkyně Spolku.', phone: '', email: 'spolektuaruscz@gmail.com', photoDataUrl: '', order: 1 },
+      { id: 'c2', name: 'Jitka Štengl Votočková', role: '1. místopředsedkyně', bio: 'Místopředsedkyně Rady Spolku.', phone: '', email: 'spolektuaruscz@gmail.com', photoDataUrl: '', order: 2 },
+      { id: 'c3', name: 'Jiří Zientek', role: '2. místopředseda a pokladník', bio: 'Pokladník, správa financí a aplikace.', phone: '', email: 'zientek.jiri@gmail.com', photoDataUrl: '', order: 3 }
+    ];
+
+    // Živý stav aplikace
+    const state = {
+      authUser: null,
+      userProfile: null,
+      settings: { ...FALLBACK_SETTINGS },
+      news: [...FALLBACK_NEWS],
+      events: [...FALLBACK_EVENTS],
+      shopItems: [...FALLBACK_SHOP],
+      rewards: [...FALLBACK_REWARDS],
+      council: [...FALLBACK_COUNCIL],
+      myEventRegs: [],
+      // Pouze pro Admin / Co-Admin
+      allUsers: [],
+      allEventRegs: [],
+      messages: [],
+      // UI stav
+      activeTab: 'home',
+      activeAdminTab: 'users',
+      eventFilter: 'upcoming',
+      memberPointsTab: 'earned',
+      selectedEventId: null,
+      adminOpen: false
+    };
+
+    let unsubUserDoc = null;
+    let unsubMyRegs = null;
+    let unsubAdminStaff = [];
+    let deferredInstallPrompt = null;
+    let pwaPreviewDataUrl = '';
+    let toastTimer = null;
+    let pendingConfirmKey = null;
+    let editingIds = { event: null, news: null, shop: null, reward: null, council: null };
+
+    // ==================== POMOCNÉ FUNKCE ====================
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toast');
+      const txt = document.getElementById('toast-text');
+      if (!box || !txt) return;
+      txt.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add('hidden'), 3600);
+    }
+
+    function formatPrice(val) {
+      const n = Math.round(Number(val) || 0);
+      return `${n.toLocaleString('cs-CZ')} Kč`;
+    }
+
+    function formatDateCz(isoOrStr) {
+      if (!isoOrStr) return '—';
+      const s = String(isoOrStr);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
+        const [y, m, d] = s.split('-');
+        return `${Number(d)}. ${Number(m)}. ${y}`;
+      }
+      return s;
+    }
+
+    function todayIso() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    // Znamení Býka: 21. 4. – 20. 5. (nezáleží na roku narození)
+    function isTaurusDob(dobStr) {
+      if (!dobStr || !/^\d{4}-\d{2}-\d{2}$/.test(dobStr)) return false;
+      const parts = dobStr.split('-');
+      const m = Number(parts[1]);
+      const d = Number(parts[2]);
+      return (m === 4 && d >= 21) || (m === 5 && d <= 20);
+    }
+
+    function isSuperAdmin(user = state.authUser) {
+      return !!(user && user.email && user.email.toLowerCase() === SUPER_ADMIN_EMAIL.toLowerCase());
+    }
+
+    function isStaff() {
+      return isSuperAdmin() || !!(state.userProfile && state.userProfile.isCoAdmin === true);
+    }
+
+    // Určení cenové kategorie uživatele: 'member' (0%), 'taurus' (+10%), 'other' (+20%)
+    function getUserTier(profile = state.userProfile) {
+      if (!profile) return 'other';
+      if (profile.email && profile.email.toLowerCase() === SUPER_ADMIN_EMAIL.toLowerCase()) {
+        return 'member';
+      }
+      if (!profile.approved) return 'other';
+      const taurus = isTaurusDob(profile.dob);
+      if (profile.memberApproved && taurus) return 'member';
+      if (taurus) return 'taurus';
+      return 'other';
+    }
+
+    function getTierMeta(tier) {
+      if (tier === 'member') return { label: 'Člen TAURUS CZ', short: 'Člen (0 %)', mult: 1.0 };
+      if (tier === 'taurus') return { label: 'Býk – nečlen', short: 'Býk (+10 %)', mult: 1.1 };
+      return { label: 'Ostatní (Nebýk)', short: 'Ostatní (+20 %)', mult: 1.2 };
+    }
+
+    function calcTierPrice(basePrice, tier) {
+      const base = Number(basePrice) || 0;
+      const mult = getTierMeta(tier).mult;
+      return Math.round(base * mult);
+    }
+
+    function renderPricingGrid(basePrice, customPriceText) {
+      if (customPriceText && customPriceText.trim()) {
+        return `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-slate-600">Cena</span>
+            <span class="text-sm font-bold text-brand-dark">${esc(customPriceText)}</span>
+          </div>
+        `;
+      }
+      const activeTier = getUserTier();
+      const rows = [
+        { key: 'member', label: 'Člen TAURUS CZ', price: calcTierPrice(basePrice, 'member') },
+        { key: 'taurus', label: 'Býk – nečlen (+10 %)', price: calcTierPrice(basePrice, 'taurus') },
+        { key: 'other', label: 'Ostatní (+20 %)', price: calcTierPrice(basePrice, 'other') }
+      ];
+      return `
+        <div class="grid grid-cols-3 gap-2">
+          ${rows.map(r => {
+            const isMine = r.key === activeTier;
+            return `
+              <div class="p-2.5 rounded-xl border transition ${isMine ? 'bg-brand-redSoft border-brand-red shadow-sm' : 'bg-slate-50/90 border-slate-200'}">
+                <div class="flex items-center justify-between gap-1 mb-1">
+                  <span class="text-[10px] font-semibold leading-tight ${isMine ? 'text-brand-red' : 'text-slate-500'}">${r.label}</span>
+                </div>
+                <div class="font-display font-extrabold text-sm sm:text-base tabular-nums ${isMine ? 'text-brand-red' : 'text-brand-dark'}">
+                  ${formatPrice(r.price)}
+                </div>
+                ${isMine ? '<div class="mt-1 inline-block px-1.5 py-0.5 rounded-md bg-brand-red text-white text-[9px] font-bold uppercase tracking-wider">Vaše cena</div>' : ''}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderBullLogos() {
+      const custom = state.settings.customLogoDataUrl;
+      document.querySelectorAll('[data-bull-logo]').forEach(el => {
+        const mode = el.getAttribute('data-bull-logo');
+        if (custom) {
+          el.innerHTML = `<img src="${custom}" alt="Logo TAURUS CZ" class="w-full h-full object-contain ${mode === 'white' ? 'brightness-0 invert' : ''}">`;
+        } else {
+          el.innerHTML = DEFAULT_BULL_SVG(mode === 'white' ? '#FFFFFF' : '#111318');
+        }
+      });
+    }
+
+    function translateAuthError(err) {
+      const code = err?.code || '';
+      if (code.includes('invalid-credential') || code.includes('wrong-password') || code.includes('user-not-found')) {
+        return 'Nesprávný e-mail nebo heslo.';
+      }
+      if (code.includes('email-already-in-use')) return 'Tento e-mail je již zaregistrován. Zkuste se přihlásit.';
+      if (code.includes('weak-password')) return 'Heslo je příliš slabé (použijte alespoň 6 znaků).';
+      if (code.includes('invalid-email')) return 'Neplatný formát e-mailové adresy.';
+      if (code.includes('popup-closed-by-user')) return 'Okno přihlášení přes Google bylo zavřeno.';
+      if (code.includes('unauthorized-domain')) return 'Tato doména není povolena ve Firebase Authentication → Authorized domains.';
+      if (code.includes('too-many-requests')) return 'Příliš mnoho pokusů. Zkuste to za chvíli znovu.';
+      return err?.message || 'Nastala chyba při přihlašování.';
+    }
+
+    function compressImageFile(file, maxSize = 280, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+            const w = Math.max(1, Math.round(img.width * scale));
+            const h = Math.max(1, Math.round(img.height * scale));
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            const isPng = file.type === 'image/png';
+            resolve(canvas.toDataURL(isPng ? 'image/png' : 'image/jpeg', quality));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // ==================== FIREBASE SYNCHRONIZACE ====================
+    function subscribePublicCollections() {
+      try {
+        onSnapshot(doc(db, 'settings', 'main'), (snap) => {
+          if (snap.exists()) {
+            state.settings = { ...FALLBACK_SETTINGS, ...snap.data() };
+            renderAll();
+            setupPWA();
+          }
+        }, () => {});
+
+        onSnapshot(collection(db, 'news'), (snap) => {
+          if (!snap.empty) {
+            state.news = snap.docs
+              .map(d => ({ id: d.id, ...d.data() }))
+              .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            renderHome();
+            if (state.adminOpen && state.activeAdminTab === 'news') renderAdminContent();
+          }
+        }, () => {});
+
+        onSnapshot(collection(db, 'events'), (snap) => {
+          if (!snap.empty) {
+            state.events = snap.docs
+              .map(d => ({ id: d.id, ...d.data() }))
+              .sort((a, b) => (a.order || 99) - (b.order || 99));
+            renderEvents();
+            if (state.adminOpen && state.activeAdminTab === 'events') renderAdminContent();
+          }
+        }, () => {});
+
+        onSnapshot(collection(db, 'shopItems'), (snap) => {
+          if (!snap.empty) {
+            state.shopItems = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            renderShop();
+            if (state.adminOpen && state.activeAdminTab === 'shop') renderAdminContent();
+          }
+        }, () => {});
+
+        onSnapshot(collection(db, 'rewards'), (snap) => {
+          if (!snap.empty) {
+            state.rewards = snap.docs
+              .map(d => ({ id: d.id, ...d.data() }))
+              .sort((a, b) => (a.pointsCost || 0) - (b.pointsCost || 0));
+            renderMember();
+            if (state.adminOpen && state.activeAdminTab === 'points') renderAdminContent();
+          }
+        }, () => {});
+
+        onSnapshot(collection(db, 'council'), (snap) => {
+          if (!snap.empty) {
+            state.council = snap.docs
+              .map(d => ({ id: d.id, ...d.data() }))
+              .sort((a, b) => (a.order || 99) - (b.order || 99));
+            renderContact();
+            if (state.adminOpen && state.activeAdminTab === 'contacts') renderAdminContent();
+          }
+        }, () => {});
+      } catch (e) {
+        console.warn('Firestore public listener warning:', e);
+      }
+    }
+
+    async function seedInitialDataIfEmpty() {
+      try {
+        const settingsRef = doc(db, 'settings', 'main');
+        const snap = await getDoc(settingsRef);
+        if (snap.exists()) return;
+        await setDoc(settingsRef, { ...FALLBACK_SETTINGS });
+        for (let i = 0; i < FALLBACK_NEWS.length; i++) {
+          const item = FALLBACK_NEWS[i];
+          await setDoc(doc(db, 'news', item.id), { ...item, createdAt: Date.now() - i * 1000 });
+        }
+        for (let i = 0; i < FALLBACK_EVENTS.length; i++) {
+          const item = FALLBACK_EVENTS[i];
+          await setDoc(doc(db, 'events', item.id), { ...item, order: i + 1 });
+        }
+        for (const item of FALLBACK_SHOP) {
+          await setDoc(doc(db, 'shopItems', item.id), { ...item });
+        }
+        for (const item of FALLBACK_REWARDS) {
+          await setDoc(doc(db, 'rewards', item.id), { ...item });
+        }
+        for (const item of FALLBACK_COUNCIL) {
+          await setDoc(doc(db, 'council', item.id), { ...item });
+        }
+      } catch (e) {
+        console.warn('Seed skipped:', e);
+      }
+    }
+
+    function clearAdminListeners() {
+      unsubAdminStaff.forEach(fn => { try { fn(); } catch (_) {} });
+      unsubAdminStaff = [];
+      state.allUsers = [];
+      state.allEventRegs = [];
+      state.messages = [];
+    }
+
+    function subscribeStaffCollections() {
+      clearAdminListeners();
+      if (!isStaff()) return;
+      try {
+        unsubAdminStaff.push(
+          onSnapshot(collection(db, 'users'), (snap) => {
+            state.allUsers = snap.docs
+              .map(d => ({ uid: d.id, ...d.data() }))
+              .sort((a, b) => Number(!!a.approved) - Number(!!b.approved) || (b.createdAt || 0) - (a.createdAt || 0));
+            renderHeader();
+            if (state.adminOpen) renderAdminContent();
+          }, () => {})
+        );
+        unsubAdminStaff.push(
+          onSnapshot(collection(db, 'eventRegistrations'), (snap) => {
+            state.allEventRegs = snap.docs
+              .map(d => ({ id: d.id, ...d.data() }))
+              .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            if (state.adminOpen && state.activeAdminTab === 'events') renderAdminContent();
+          }, () => {})
+        );
+        unsubAdminStaff.push(
+          onSnapshot(collection(db, 'messages'), (snap) => {
+            state.messages = snap.docs
+              .map(d => ({ id: d.id, ...d.data() }))
+              .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            if (state.adminOpen && state.activeAdminTab === 'contacts') renderAdminContent();
+          }, () => {})
+        );
+      } catch (e) {
+        console.warn('Admin listeners error:', e);
+      }
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      if (unsubUserDoc) { unsubUserDoc(); unsubUserDoc = null; }
+      if (unsubMyRegs) { unsubMyRegs(); unsubMyRegs = null; }
+      clearAdminListeners();
+
+      state.authUser = user;
+      state.userProfile = null;
+      state.myEventRegs = [];
+
+      if (!user) {
+        document.getElementById('complete-profile-modal').classList.add('hidden');
+        if (state.adminOpen) closeAdminPanel();
+        renderAll();
+        return;
+      }
+
+      const userRef = doc(db, 'users', user.uid);
+      const superAdmin = isSuperAdmin(user);
+
+      try {
+        const snap = await getDoc(userRef);
+        if (!snap.exists()) {
+          if (superAdmin) {
+            await setDoc(userRef, {
+              name: user.displayName || 'Jiří Zientek',
+              email: user.email,
+              phone: '',
+              dob: '1982-04-22',
+              wantMember: true,
+              approved: true,
+              memberApproved: true,
+              isAdmin: true,
+              isCoAdmin: false,
+              points: 0,
+              pointsHistory: [],
+              redemptions: [],
+              profileComplete: true,
+              createdAt: Date.now()
+            });
+            await seedInitialDataIfEmpty();
+          } else {
+            // Nový uživatel (např. přes Google) – vytvoříme základní dokument a vyžádáme doplnění údajů
+            await setDoc(userRef, {
+              name: user.displayName || '',
+              email: user.email || '',
+              phone: '',
+              dob: '',
+              wantMember: false,
+              approved: false,
+              memberApproved: false,
+              isAdmin: false,
+              isCoAdmin: false,
+              points: 0,
+              pointsHistory: [],
+              redemptions: [],
+              profileComplete: false,
+              createdAt: Date.now()
+            });
+          }
+        } else if (superAdmin) {
+          await seedInitialDataIfEmpty();
+        }
+      } catch (e) {
+        console.warn('Init user doc warning:', e);
+      }
+
+      unsubUserDoc = onSnapshot(userRef, (snap) => {
+        if (snap.exists()) {
+          const prevStaff = isStaff();
+          state.userProfile = { uid: snap.id, ...snap.data() };
+          const nowStaff = isStaff();
+          if (nowStaff && (!prevStaff || unsubAdminStaff.length === 0)) {
+            subscribeStaffCollections();
+          } else if (!nowStaff && prevStaff) {
+            clearAdminListeners();
+          }
+
+          // Pokud uživatel přišel přes Google a nemá doplněné datum narození / telefon
+          if (!isSuperAdmin(user) && state.userProfile.profileComplete === false) {
+            document.getElementById('cp-name').value = state.userProfile.name || user.displayName || '';
+            document.getElementById('cp-phone').value = state.userProfile.phone || '';
+            document.getElementById('cp-dob').value = state.userProfile.dob || '';
+            document.getElementById('cp-want-member').checked = !!state.userProfile.wantMember;
+            document.getElementById('complete-profile-modal').classList.remove('hidden');
+          } else {
+            document.getElementById('complete-profile-modal').classList.add('hidden');
+          }
+          renderAll();
+        }
+      }, () => {});
+
+      try {
+        const qRegs = query(collection(db, 'eventRegistrations'), where('uid', '==', user.uid));
+        unsubMyRegs = onSnapshot(qRegs, (snap) => {
+          state.myEventRegs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          renderEvents();
+          renderMember();
+        }, () => {});
+      } catch (_) {}
+    });
+
+    // ==================== NAVIGACE & VYKRESLOVÁNÍ ====================
+    const NAV_ITEMS = [
+      { id: 'home', label: 'Domů', icon: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V21a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-10.5z"/></svg>' },
+      { id: 'membership', label: 'Členství', icon: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>' },
+      { id: 'events', label: 'Akce', icon: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>' },
+      { id: 'shop', label: 'Shop', icon: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>' },
+      { id: 'member', label: 'Konto', icon: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>' },
+      { id: 'contact', label: 'Kontakt', icon: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>' }
+    ];
+
+    window.navigateTo = (tabId) => {
+      state.activeTab = tabId;
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById(`tab-${tabId}`);
+      if (target) target.classList.remove('hidden');
+      renderBottomNav();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    function renderBottomNav() {
+      const nav = document.getElementById('bottom-nav');
+      if (!nav) return;
+      nav.innerHTML = NAV_ITEMS.map(item => {
+        const active = state.activeTab === item.id;
+        return `
+          <button onclick="navigateTo('${item.id}')" class="flex flex-col items-center justify-center gap-0.5 px-2 py-1.5 rounded-xl min-w-[54px] transition ${active ? 'text-brand-red' : 'text-slate-500 hover:text-brand-dark'}">
+            <span class="${active ? 'scale-105' : ''} transition">${item.icon}</span>
+            <span class="text-[10px] font-semibold">${item.label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderHeader() {
+      const right = document.getElementById('header-right');
+      const banner = document.getElementById('pending-banner');
+      if (!right) return;
+
+      if (!state.authUser) {
+        if (banner) banner.classList.add('hidden');
+        right.innerHTML = `
+          <button onclick="openAuthModal('login')" class="px-4 py-2 bg-brand-red hover:bg-brand-redHover text-white text-xs sm:text-sm font-semibold rounded-xl transition shadow-sm">
+            Přihlásit se
+          </button>
+        `;
+        return;
+      }
+
+      const prof = state.userProfile;
+      const pts = Number(prof?.points) || 0;
+      const pendingUsersCount = isStaff() ? state.allUsers.filter(u => !u.approved).length : 0;
+
+      if (banner) {
+        if (prof && !prof.approved && !isSuperAdmin()) {
+          banner.classList.remove('hidden');
+        } else {
+          banner.classList.add('hidden');
+        }
+      }
+
+      right.innerHTML = `
+        <button onclick="navigateTo('member')" title="Vaše získané body" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-redSoft border border-brand-redBorder text-brand-red text-xs font-bold tabular-nums hover:bg-red-100 transition">
+          <span>★</span>
+          <span>${pts} b.</span>
+        </button>
+        ${isStaff() ? `
+          <button onclick="openAdminPanel()" class="relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-dark hover:bg-slate-800 text-white text-xs font-semibold transition">
+            <span>Admin</span>
+            ${pendingUsersCount > 0 ? `<span class="px-1.5 py-0.5 rounded-full bg-brand-red text-white text-[10px] font-bold leading-none">${pendingUsersCount}</span>` : ''}
+          </button>
+        ` : ''}
+        <button onclick="handleLogout()" title="Odhlásit se" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+          Odhlásit
+        </button>
+      `;
+    }
+
+    function renderHome() {
+      const s = state.settings;
+      const foundedEl = document.getElementById('home-founded-badge');
+      const icoEl = document.getElementById('home-ico-badge');
+      const titleEl = document.getElementById('home-title');
+      if (foundedEl) foundedEl.textContent = `Založeno ${s.founded || '1. 7. 2026'}`;
+      if (icoEl) icoEl.textContent = `IČO ${s.ico || '29843154'}`;
+      if (titleEl) titleEl.innerHTML = `${esc(s.clubName || 'Spolek Taurus CZ z.s.').replace('CZ', '<span class="text-brand-red">CZ</span>')}`;
+
+      const statsEl = document.getElementById('home-stats');
+      if (statsEl) {
+        statsEl.innerHTML = `
+          <div class="rounded-2xl bg-white/10 border border-white/10 p-3 sm:p-4">
+            <div class="font-display font-extrabold text-xl sm:text-2xl tabular-nums">${esc(s.statsMembers)}</div>
+            <div class="text-[11px] sm:text-xs text-slate-300 mt-0.5">Členů ve stádu</div>
+          </div>
+          <div class="rounded-2xl bg-white/10 border border-white/10 p-3 sm:p-4">
+            <div class="font-display font-extrabold text-xl sm:text-2xl tabular-nums">${esc(s.statsEvents2026)}</div>
+            <div class="text-[11px] sm:text-xs text-slate-300 mt-0.5">Akcí v roce 2026</div>
+          </div>
+          <div class="rounded-2xl bg-white/10 border border-white/10 p-3 sm:p-4">
+            <div class="font-display font-extrabold text-xl sm:text-2xl tabular-nums">${esc(s.statsUpcoming)}</div>
+            <div class="text-[11px] sm:text-xs text-slate-300 mt-0.5">Připravovaných akcí</div>
+          </div>
+        `;
+      }
+
+      const newsEl = document.getElementById('home-news');
+      if (newsEl) {
+        if (!state.news.length) {
+          newsEl.innerHTML = `<div class="app-card p-6 text-sm text-slate-500 md:col-span-3">Zatím zde nejsou žádné novinky.</div>`;
+        } else {
+          newsEl.innerHTML = state.news.map(n => `
+            <article class="app-card p-5 flex flex-col justify-between gap-3 hover:shadow-cardHover transition">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span class="px-2.5 py-0.5 rounded-full bg-brand-redSoft text-brand-red font-semibold">${esc(n.category || 'Novinka')}</span>
+                  <span class="text-slate-400 font-medium">${esc(n.date || '')}</span>
+                </div>
+                <h3 class="font-display font-bold text-base text-brand-dark leading-snug">${esc(n.title)}</h3>
+                <p class="text-sm text-slate-600 leading-relaxed">${esc(n.summary)}</p>
+              </div>
+            </article>
+          `).join('');
+        }
+      }
+    }
+
+    function renderMembership() {
+      const box = document.getElementById('membership-action-card');
+      if (!box) return;
+      const prof = state.userProfile;
+
+      if (!state.authUser || !prof) {
+        box.innerHTML = `
+          <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <h2 class="font-display font-bold text-lg text-brand-dark">Chcete se přidat ke stádu TAURUS CZ?</h2>
+              <p class="text-sm text-slate-600">Zaregistrujte se a zaškrtněte volbu <strong>„Chci být členem TAURUS CZ z.s.“</strong>. Po schválení administrátorem získáte základní členské ceny i bodový program.</p>
+            </div>
+            <button onclick="openAuthModal('register')" class="shrink-0 px-5 py-2.5 bg-brand-red hover:bg-brand-redHover text-white font-semibold text-sm rounded-xl transition shadow-sm">
+              Vyplnit registraci
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      if (prof.memberApproved) {
+        box.innerHTML = `
+          <div class="flex items-start gap-3">
+            <span class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold shrink-0">✓</span>
+            <div class="space-y-1">
+              <h2 class="font-display font-bold text-lg text-brand-dark">Jste schváleným členem TAURUS CZ z.s.</h2>
+              <p class="text-sm text-slate-600">Všechny ceny na akcích i v Bejk Shopu se vám zobrazují v základní členské hladině (pokud jste ve znamení Býka).</p>
+            </div>
+          </div>
+        `;
+      } else if (prof.wantMember) {
+        box.innerHTML = `
+          <div class="flex items-start gap-3">
+            <span class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold shrink-0">⏳</span>
+            <div class="space-y-1">
+              <h2 class="font-display font-bold text-lg text-brand-dark">Žádost o členství byla podána</h2>
+              <p class="text-sm text-slate-600">Vaše žádost o členství v TAURUS CZ z.s. čeká na potvrzení Radou Spolku / administrátorem (Jiří Zientek).</p>
+            </div>
+          </div>
+        `;
+      } else {
+        box.innerHTML = `
+          <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <h2 class="font-display font-bold text-lg text-brand-dark">Požádat o řádné členství ve Spolku</h2>
+              <p class="text-sm text-slate-600">Jste přihlášen jako <strong>${esc(prof.name || prof.email)}</strong>. Jedním kliknutím odešlete žádost o členství administrátorovi (1. rok zdarma, dále 200 Kč/rok).</p>
+            </div>
+            <button onclick="requestMembership()" class="shrink-0 px-5 py-2.5 bg-brand-red hover:bg-brand-redHover text-white font-semibold text-sm rounded-xl transition shadow-sm">
+              Chci být členem TAURUS CZ z.s.
+            </button>
+          </div>
+        `;
+      }
+    }
+
+    window.setEventFilter = (f) => {
+      state.eventFilter = f;
+      renderEvents();
+    };
+
+    function renderEvents() {
+      const btnUp = document.getElementById('ev-btn-upcoming');
+      const btnPast = document.getElementById('ev-btn-past');
+      if (btnUp && btnPast) {
+        btnUp.className = `px-4 py-1.5 text-xs font-semibold rounded-lg transition ${state.eventFilter === 'upcoming' ? 'bg-white text-brand-dark shadow-sm' : 'text-slate-600'}`;
+        btnPast.className = `px-4 py-1.5 text-xs font-semibold rounded-lg transition ${state.eventFilter === 'past' ? 'bg-white text-brand-dark shadow-sm' : 'text-slate-600'}`;
+      }
+
+      const listEl = document.getElementById('events-list');
+      if (!listEl) return;
+      const filtered = state.events.filter(e => (e.status || 'upcoming') === state.eventFilter);
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="app-card p-8 text-center text-sm text-slate-500 md:col-span-2">V této kategorii zatím nejsou žádné akce.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(ev => {
+        const myReg = state.myEventRegs.find(r => r.eventId === ev.id);
+        const isUpcoming = (ev.status || 'upcoming') === 'upcoming';
+        return `
+          <article class="app-card p-5 sm:p-6 flex flex-col justify-between gap-4 hover:shadow-cardHover transition">
+            <div class="space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${isUpcoming ? 'bg-brand-redSoft text-brand-red' : 'bg-slate-100 text-slate-600'}">
+                  ${esc(ev.date || 'Termín bude upřesněn')}
+                </span>
+                <span class="text-xs font-medium text-slate-500">📍 ${esc(ev.location || 'Bude upřesněno')}</span>
+              </div>
+              <div>
+                <h2 class="font-display font-bold text-lg text-brand-dark">${esc(ev.title)}</h2>
+                <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">${esc(ev.description || '')}</p>
+              </div>
+              ${renderPricingGrid(ev.basePrice, ev.customPriceText)}
+            </div>
+
+            ${isUpcoming ? `
+              <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
+                ${myReg ? `
+                  <div class="flex items-center justify-between w-full gap-2">
+                    <span class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl">✓ Jste přihlášeni</span>
+                    <button onclick="cancelEventRegistration('${esc(myReg.id)}')" class="text-xs font-semibold text-slate-500 hover:text-brand-red transition">Zrušit přihlášku</button>
+                  </div>
+                ` : `
+                  <button onclick="openEventRegModal('${esc(ev.id)}')" class="w-full py-2.5 bg-brand-dark hover:bg-brand-red text-white font-semibold text-xs sm:text-sm rounded-xl transition">
+                    Přihlásit se online na akci
+                  </button>
+                `}
+              </div>
+            ` : ''}
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderShop() {
+      const box = document.getElementById('shop-container');
+      if (!box) return;
+      const preparing = state.settings.shopPreparing !== false;
+
+      let html = '';
+      if (preparing) {
+        html += `
+          <div class="app-card p-6 sm:p-8 border-brand-redBorder bg-gradient-to-br from-brand-redSoft/60 to-white flex flex-col sm:flex-row items-center gap-5">
+            <div class="w-16 h-16 rounded-2xl bg-brand-dark text-white p-3 shrink-0" data-bull-logo="white"></div>
+            <div class="space-y-1 text-center sm:text-left">
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-brand-red text-white text-[11px] font-bold uppercase tracking-wider">Připravujeme</span>
+              <h2 class="font-display font-bold text-xl text-brand-dark">Bejk Shop pro vás právě chystáme</h2>
+              <p class="text-sm text-slate-600">Objednávky merche spustíme brzy. Níže si už můžete prohlédnout orientační nabídku a odstupňovaný ceník podle vašeho členství.</p>
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.shopItems.length) {
+        html += `
+          <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${state.shopItems.map(item => `
+              <div class="app-card p-5 flex flex-col justify-between gap-4">
+                <div class="space-y-2.5">
+                  <div class="flex items-start justify-between gap-2">
+                    <h3 class="font-display font-bold text-base text-brand-dark">${esc(item.name)}</h3>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${item.available !== false ? 'bg-slate-100 text-slate-700' : 'bg-red-50 text-brand-red'}">
+                      ${preparing ? 'Brzy' : (item.available !== false ? 'Skladem' : 'Vyprodáno')}
+                    </span>
+                  </div>
+                  <p class="text-xs sm:text-sm text-slate-600">${esc(item.description || '')}</p>
+                  <div class="flex flex-wrap gap-2 text-[11px] text-slate-500">
+                    ${item.sizes ? `<span class="px-2 py-0.5 bg-slate-50 border border-slate-200 rounded-lg">Velikosti: <strong class="text-slate-700">${esc(item.sizes)}</strong></span>` : ''}
+                    ${item.colors ? `<span class="px-2 py-0.5 bg-slate-50 border border-slate-200 rounded-lg">Barvy: <strong class="text-slate-700">${esc(item.colors)}</strong></span>` : ''}
+                  </div>
+                </div>
+                <div class="space-y-3">
+                  ${renderPricingGrid(item.basePrice, '')}
+                  ${!preparing && item.available !== false ? `
+                    <button onclick="orderShopItem('${esc(item.id)}')" class="w-full py-2.5 bg-brand-red hover:bg-brand-redHover text-white text-xs font-semibold rounded-xl transition">
+                      Poptat / objednat
+                    </button>
+                  ` : ''}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+      box.innerHTML = html;
+      renderBullLogos();
+    }
+
+    window.orderShopItem = (itemId) => {
+      const item = state.shopItems.find(x => x.id === itemId);
+      if (!item) return;
+      if (!state.authUser) {
+        openAuthModal('login');
+        showToast('Pro objednání z Bejk Shopu se prosím přihlaste.');
+        return;
+      }
+      const tier = getUserTier();
+      const price = calcTierPrice(item.basePrice, tier);
+      const subj = encodeURIComponent(`Objednávka Bejk Shop: ${item.name}`);
+      const body = encodeURIComponent(
+        `Dobrý den,\n\nmám zájem o produkt: ${item.name}\nKategorie ceny: ${getTierMeta(tier).label} (${formatPrice(price)})\nVelikost / barva / poznámka: \n\nJméno: ${state.userProfile?.name || ''}\nTelefon: ${state.userProfile?.phone || ''}\nE-mail: ${state.authUser.email}`
+      );
+      window.location.href = `mailto:${state.settings.email}?cc=${SUPER_ADMIN_EMAIL}&subject=${subj}&body=${body}`;
+      showToast('Otevřen e-mail s poptávkou z Bejk Shopu.');
+    };
+
+    window.setMemberPointsTab = (tab) => {
+      state.memberPointsTab = tab;
+      renderMember();
+    };
+
+    function renderMember() {
+      const box = document.getElementById('member-container');
+      if (!box) return;
+
+      if (!state.authUser || !state.userProfile) {
+        box.innerHTML = `
+          <div class="app-card p-8 text-center max-w-lg mx-auto space-y-4">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-brand-dark p-2.5" data-bull-logo="white"></div>
+            <h2 class="font-display font-bold text-xl text-brand-dark">Přihlaste se do Členské sekce</h2>
+            <p class="text-sm text-slate-600">Po přihlášení uvidíte svou digitální kartu, přehled získaných i vyčerpaných bodů, své přihlášky na akce a dostupné výhody.</p>
+            <div class="flex justify-center gap-3 pt-1">
+              <button onclick="openAuthModal('login')" class="px-5 py-2.5 bg-brand-red hover:bg-brand-redHover text-white text-sm font-semibold rounded-xl transition">Přihlásit se</button>
+              <button onclick="openAuthModal('register')" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-brand-dark text-sm font-semibold rounded-xl transition">Registrace</button>
+            </div>
+          </div>
+        `;
+        renderBullLogos();
+        return;
+      }
+
+      const p = state.userProfile;
+      const tier = getUserTier(p);
+      const tierMeta = getTierMeta(tier);
+      const taurus = isTaurusDob(p.dob);
+      const pts = Number(p.points) || 0;
+      const earned = Array.isArray(p.pointsHistory) ? [...p.pointsHistory].reverse() : [];
+      const redeemed = Array.isArray(p.redemptions) ? [...p.redemptions].reverse() : [];
+
+      box.innerHTML = `
+        <div class="space-y-6">
+          <!-- Digitální členská karta -->
+          <div class="member-card-gradient rounded-3xl p-6 sm:p-8 text-white shadow-lg relative overflow-hidden">
+            <div class="absolute -right-6 -bottom-8 w-48 h-48 opacity-[0.09] pointer-events-none" data-bull-logo="white"></div>
+            <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+              <div class="space-y-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-3 py-1 rounded-full bg-brand-red text-white text-xs font-bold">${tierMeta.label}</span>
+                  <span class="px-2.5 py-1 rounded-full bg-white/10 text-xs font-medium">${taurus ? '♉ Znamení Býka' : 'Ostatní znamení'}</span>
+                  ${p.approved ? '<span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-200 text-xs font-semibold">✓ Schváleno</span>' : '<span class="px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-200 text-xs font-semibold">⏳ Čeká na schválení</span>'}
+                </div>
+                <h2 class="font-display font-extrabold text-2xl sm:text-3xl">${esc(p.name || 'Bez jména')}</h2>
+                <div class="text-xs sm:text-sm text-slate-300 space-y-0.5">
+                  <div>E-mail: <strong class="text-white">${esc(p.email)}</strong></div>
+                  <div>Telefon: <strong class="text-white">${esc(p.phone || 'Nevyplněno')}</strong> &nbsp;•&nbsp; Narození: <strong class="text-white">${formatDateCz(p.dob)}</strong></div>
+                </div>
+              </div>
+              <div class="rounded-2xl bg-white/10 border border-white/15 px-6 py-4 text-center shrink-0">
+                <div class="text-xs text-slate-300 uppercase tracking-wider font-semibold">Získané body</div>
+                <div class="font-display font-extrabold text-4xl text-white tabular-nums mt-1">${pts}</div>
+                <div class="text-[11px] text-red-200 mt-0.5">věrnostních bodů</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Jak se sbírají body -->
+          <div class="grid sm:grid-cols-3 gap-3">
+            <div class="app-card p-4 flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-600">Účast na akci Spolku</span>
+              <span class="px-2.5 py-1 rounded-lg bg-brand-redSoft text-brand-red text-xs font-extrabold tabular-nums">+10 b.</span>
+            </div>
+            <div class="app-card p-4 flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-600">Pomoc na akci Spolku</span>
+              <span class="px-2.5 py-1 rounded-lg bg-brand-redSoft text-brand-red text-xs font-extrabold tabular-nums">+50 b.</span>
+            </div>
+            <div class="app-card p-4 flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-600">Schválený příspěvek na FB</span>
+              <span class="px-2.5 py-1 rounded-lg bg-brand-redSoft text-brand-red text-xs font-extrabold tabular-nums">+1 b.</span>
+            </div>
+          </div>
+
+          <!-- Historie bodů a čerpání -->
+          <div class="app-card p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <h3 class="font-display font-bold text-lg text-brand-dark">Přehled bodů</h3>
+              <div class="inline-flex p-1 bg-slate-100 rounded-xl">
+                <button onclick="setMemberPointsTab('earned')" class="px-3.5 py-1.5 text-xs font-semibold rounded-lg transition ${state.memberPointsTab === 'earned' ? 'bg-white text-brand-dark shadow-sm' : 'text-slate-500'}">Získané (${earned.length})</button>
+                <button onclick="setMemberPointsTab('redeemed')" class="px-3.5 py-1.5 text-xs font-semibold rounded-lg transition ${state.memberPointsTab === 'redeemed' ? 'bg-white text-brand-dark shadow-sm' : 'text-slate-500'}">Čerpání (${redeemed.length})</button>
+              </div>
+            </div>
+
+            ${state.memberPointsTab === 'earned' ? (
+              earned.length ? `
+                <div class="divide-y divide-slate-100">
+                  ${earned.map(item => `
+                    <div class="py-3 flex items-center justify-between gap-3">
+                      <div>
+                        <div class="text-sm font-semibold text-brand-dark">${esc(item.reason || 'Připsání bodů')}</div>
+                        <div class="text-xs text-slate-400">${formatDateCz(item.date)}</div>
+                      </div>
+                      <span class="font-display font-bold text-sm text-emerald-600 tabular-nums">+${Number(item.amount) || 0} b.</span>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : '<p class="text-sm text-slate-500 py-3">Zatím nemáte zaznamenané žádné získané body. Body připisuje administrátor za účast či pomoc na akcích.</p>'
+            ) : (
+              redeemed.length ? `
+                <div class="divide-y divide-slate-100">
+                  ${redeemed.map(item => `
+                    <div class="py-3 flex items-center justify-between gap-3">
+                      <div>
+                        <div class="text-sm font-semibold text-brand-dark">${esc(item.title || 'Čerpání výhody')}</div>
+                        <div class="text-xs text-slate-400">${formatDateCz(item.date)}</div>
+                      </div>
+                      <span class="font-display font-bold text-sm text-brand-red tabular-nums">-${Number(item.amount) || 0} b.</span>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : '<p class="text-sm text-slate-500 py-3">Zatím jste nečerpali žádné bodové výhody.</p>'
+            )}
+          </div>
+
+          <!-- Moje přihlášky na akce -->
+          ${state.myEventRegs.length ? `
+            <div class="app-card p-5 sm:p-6 space-y-3">
+              <h3 class="font-display font-bold text-lg text-brand-dark">Moje přihlášky na akce</h3>
+              <div class="divide-y divide-slate-100">
+                ${state.myEventRegs.map(r => `
+                  <div class="py-2.5 flex flex-wrap items-center justify-between gap-2 text-sm">
+                    <div>
+                      <div class="font-semibold text-brand-dark">${esc(r.eventTitle)}</div>
+                      ${r.note ? `<div class="text-xs text-slate-500">Poznámka: ${esc(r.note)}</div>` : ''}
+                    </div>
+                    <span class="text-xs font-bold text-brand-red">${esc(r.priceText || '')}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- Výhody za body -->
+          <div class="space-y-3">
+            <div>
+              <h3 class="font-display font-bold text-lg text-brand-dark">Výhody za body</h3>
+              <p class="text-xs text-slate-500">Jakmile nasbíráte potřebný počet bodů, můžete požádat administrátora o uplatnění výhody.</p>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-4">
+              ${state.rewards.map(r => {
+                const cost = Number(r.pointsCost) || 0;
+                const unlocked = pts >= cost;
+                const missing = Math.max(0, cost - pts);
+                return `
+                  <div class="app-card p-5 flex flex-col justify-between gap-3 ${unlocked ? 'border-brand-redBorder bg-brand-redSoft/20' : ''}">
+                    <div class="space-y-1.5">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700">${esc(r.category || 'Výhoda')}</span>
+                        <span class="font-display font-extrabold text-sm tabular-nums ${unlocked ? 'text-brand-red' : 'text-slate-500'}">${cost} bodů</span>
+                      </div>
+                      <h4 class="font-display font-bold text-base text-brand-dark">${esc(r.title)}</h4>
+                      <p class="text-xs sm:text-sm text-slate-600">${esc(r.description || '')}</p>
+                    </div>
+                    ${unlocked ? `
+                      <button onclick="requestRewardRedemption('${esc(r.id)}')" class="w-full py-2 bg-brand-red hover:bg-brand-redHover text-white text-xs font-semibold rounded-xl transition">
+                        Požádat o uplatnění výhody
+                      </button>
+                    ` : `
+                      <div class="text-xs font-medium text-slate-400">Chybí ještě <strong class="text-slate-600 tabular-nums">${missing} b.</strong></div>
+                    `}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+      renderBullLogos();
+    }
+
+    function renderContact() {
+      const s = state.settings;
+      const offEl = document.getElementById('contact-official');
+      if (offEl) {
+        const webHref = s.web && !s.web.startsWith('http') ? `https://${s.web}` : (s.web || 'https://www.taurus-cz.cz');
+        offEl.innerHTML = `
+          <h2 class="font-display font-bold text-lg text-brand-dark">Oficiální údaje Spolku</h2>
+          <div class="space-y-3 text-sm text-slate-600">
+            <div><div class="text-xs text-slate-400">Oficiální název</div><div class="font-semibold text-brand-dark">${esc(s.clubName)}</div></div>
+            <div class="grid grid-cols-2 gap-3">
+              <div><div class="text-xs text-slate-400">IČO</div><div class="font-semibold text-brand-dark tabular-nums">${esc(s.ico)}</div></div>
+              <div><div class="text-xs text-slate-400">Datum vzniku</div><div class="font-semibold text-brand-dark">${esc(s.founded)}</div></div>
+            </div>
+            <div><div class="text-xs text-slate-400">Sídlo</div><div class="font-medium text-brand-dark">${esc(s.seat)}</div></div>
+            <div><div class="text-xs text-slate-400">Web</div><a href="${esc(webHref)}" target="_blank" rel="noopener" class="font-semibold text-brand-red hover:underline">${esc(s.web)}</a></div>
+            <div><div class="text-xs text-slate-400">E-mail</div><a href="mailto:${esc(s.email)}" class="font-semibold text-brand-red hover:underline">${esc(s.email)}</a></div>
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+              <div class="text-xs font-semibold text-slate-500">Transparentní účet</div>
+              <div class="font-display font-bold text-brand-dark tabular-nums">${esc(s.bankAccount)}</div>
+              ${s.bankUrl ? `<a href="${esc(s.bankUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-xs font-semibold text-brand-red hover:underline">Otevřít výpis transparentního účtu Fio →</a>` : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      const boardEl = document.getElementById('board-grid');
+      if (boardEl) {
+        boardEl.innerHTML = state.council.map(m => {
+          const initials = (m.name || 'TC').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+          return `
+            <div class="app-card p-5 flex items-start gap-4">
+              ${m.photoDataUrl ? `
+                <img src="${m.photoDataUrl}" alt="${esc(m.name)}" class="w-16 h-16 rounded-2xl object-cover border border-slate-200 shrink-0">
+              ` : `
+                <div class="w-16 h-16 rounded-2xl bg-brand-dark text-white font-display font-bold text-lg flex items-center justify-center shrink-0">${esc(initials)}</div>
+              `}
+              <div class="space-y-1 min-w-0">
+                <div class="text-xs font-semibold text-brand-red">${esc(m.role)}</div>
+                <h3 class="font-display font-bold text-base text-brand-dark">${esc(m.name)}</h3>
+                ${m.bio ? `<p class="text-xs text-slate-500 leading-relaxed">${esc(m.bio)}</p>` : ''}
+                <div class="pt-1 text-xs space-y-0.5">
+                  ${m.email ? `<div><a href="mailto:${esc(m.email)}" class="text-slate-700 hover:text-brand-red font-medium break-all">${esc(m.email)}</a></div>` : ''}
+                  ${m.phone ? `<div><a href="tel:${esc(m.phone)}" class="text-slate-700 hover:text-brand-red font-medium">${esc(m.phone)}</a></div>` : ''}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderAll() {
+      renderHeader();
+      renderBottomNav();
+      renderHome();
+      renderMembership();
+      renderEvents();
+      renderShop();
+      renderMember();
+      renderContact();
+      renderBullLogos();
+      if (state.adminOpen) renderAdminContent();
+    }
+
+    // ==================== MODALY & UŽIVATELSKÉ AKCE ====================
+    window.openAuthModal = (tab = 'login') => {
+      document.getElementById('auth-error-box').classList.add('hidden');
+      switchAuthModalTab(tab);
+      document.getElementById('auth-modal').classList.remove('hidden');
+    };
+
+    window.closeAuthModal = () => document.getElementById('auth-modal').classList.add('hidden');
+
+    window.switchAuthModalTab = (tab) => {
+      document.getElementById('auth-error-box').classList.add('hidden');
+      const isLogin = tab === 'login';
+      document.getElementById('m-login-pane').classList.toggle('hidden', !isLogin);
+      document.getElementById('m-register-pane').classList.toggle('hidden', isLogin);
+      document.getElementById('m-tab-login').className = `py-2 text-xs font-semibold rounded-lg transition ${isLogin ? 'bg-white text-brand-dark shadow-sm' : 'text-slate-500'}`;
+      document.getElementById('m-tab-register').className = `py-2 text-xs font-semibold rounded-lg transition ${!isLogin ? 'bg-white text-brand-dark shadow-sm' : 'text-slate-500'}`;
+    };
+
+    function showAuthError(msg) {
+      const box = document.getElementById('auth-error-box');
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.remove('hidden');
+    }
+
+    window.updateLiveZodiacHint = (inputEl, hintId) => {
+      const el = document.getElementById(hintId);
+      if (!el) return;
+      if (!inputEl.value) {
+        el.classList.add('hidden');
+        return;
+      }
+      el.classList.remove('hidden');
+      if (isTaurusDob(inputEl.value)) {
+        el.textContent = '♉ Skvělé! Datum spadá do znamení Býka (21. 4. – 20. 5.).';
+        el.className = 'text-xs font-semibold text-emerald-700';
+      } else {
+        el.textContent = 'Datum nespadá do znamení Býka (kategorie Ostatní +20 %).';
+        el.className = 'text-xs font-semibold text-slate-500';
+      }
+    };
+
+    window.handleGoogleSignIn = async () => {
+      document.getElementById('auth-error-box').classList.add('hidden');
+      try {
+        await signInWithPopup(auth, googleProvider);
+        closeAuthModal();
+        showToast('Přihlášení přes Google bylo úspěšné.');
+      } catch (err) {
+        showAuthError(translateAuthError(err));
+      }
+    };
+
+    window.handlePasswordReset = async () => {
+      const email = document.getElementById('login-email-input').value.trim();
+      if (!email) {
+        showAuthError('Zadejte prosím nejdříve svůj e-mail do pole výše.');
+        return;
+      }
+      try {
+        await sendPasswordResetEmail(auth, email);
+        showToast('Odkaz pro obnovení hesla byl odeslán na váš e-mail.');
+      } catch (err) {
+        showAuthError(translateAuthError(err));
+      }
+    };
+
+    window.handleLogout = async () => {
+      try {
+        await signOut(auth);
+        showToast('Byli jste odhlášeni.');
+      } catch (err) {
+        showToast('Chyba při odhlašování.');
+      }
+    };
+
+    document.getElementById('modal-login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      document.getElementById('auth-error-box').classList.add('hidden');
+      const btn = document.getElementById('login-submit-btn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span><span>Přihlašuji...</span>';
+      try {
+        await signInWithEmailAndPassword(
+          auth,
+          document.getElementById('login-email-input').value.trim(),
+          document.getElementById('login-pass-input').value
+        );
+        closeAuthModal();
+        showToast('Vítejte zpět ve stádu!');
+      } catch (err) {
+        showAuthError(translateAuthError(err));
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>Přihlásit se</span>';
+      }
+    });
+
+    document.getElementById('modal-register-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      document.getElementById('auth-error-box').classList.add('hidden');
+      const btn = document.getElementById('reg-submit-btn');
+      const name = document.getElementById('reg-name').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const pass = document.getElementById('reg-pass').value;
+      const phone = document.getElementById('reg-phone').value.trim();
+      const dob = document.getElementById('reg-dob').value;
+      const wantMember = document.getElementById('reg-want-member').checked;
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span><span>Zakládám účet...</span>';
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, email, pass);
+        const isSuper = email.toLowerCase() === SUPER_ADMIN_EMAIL.toLowerCase();
+        await setDoc(doc(db, 'users', cred.user.uid), {
+          name, email, phone, dob, wantMember,
+          approved: isSuper,
+          memberApproved: isSuper,
+          isAdmin: isSuper,
+          isCoAdmin: false,
+          points: 0,
+          pointsHistory: [],
+          redemptions: [],
+          profileComplete: true,
+          createdAt: Date.now()
+        });
+        closeAuthModal();
+        showToast(isSuper ? 'Hlavní Admin účet byl vytvořen.' : 'Registrace odeslána! Vyčkejte na schválení administrátorem.');
+      } catch (err) {
+        showAuthError(translateAuthError(err));
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>Vytvořit účet</span>';
+      }
+    });
+
+    document.getElementById('complete-profile-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!state.authUser) return;
+      const btn = document.getElementById('cp-submit-btn');
+      btn.disabled = true;
+      try {
+        await updateDoc(doc(db, 'users', state.authUser.uid), {
+          name: document.getElementById('cp-name').value.trim(),
+          phone: document.getElementById('cp-phone').value.trim(),
+          dob: document.getElementById('cp-dob').value,
+          wantMember: document.getElementById('cp-want-member').checked,
+          profileComplete: true
+        });
+        document.getElementById('complete-profile-modal').classList.add('hidden');
+        showToast('Profil uložen! Vaše registrace nyní čeká na schválení administrátorem.');
+      } catch (err) {
+        showToast('Nepodařilo se uložit profil: ' + (err?.message || 'chyba'));
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    window.requestMembership = async () => {
+      if (!state.authUser) return openAuthModal('register');
+      try {
+        await updateDoc(doc(db, 'users', state.authUser.uid), { wantMember: true });
+        showToast('Žádost o členství v TAURUS CZ z.s. byla odeslána administrátorovi.');
+      } catch (err) {
+        showToast('Nepodařilo se odeslat žádost.');
+      }
+    };
+
+    window.openBylawsModal = () => document.getElementById('bylaws-modal').classList.remove('hidden');
+    window.closeBylawsModal = () => document.getElementById('bylaws-modal').classList.add('hidden');
+
+    window.openEventRegModal = (eventId) => {
+      if (!state.authUser || !state.userProfile) {
+        openAuthModal('login');
+        showToast('Pro online registraci na akci se prosím nejprve přihlaste.');
+        return;
+      }
+      const ev = state.events.find(e => e.id === eventId);
+      if (!ev) return;
+      state.selectedEventId = eventId;
+      const tier = getUserTier();
+      const priceText = ev.customPriceText && ev.customPriceText.trim()
+        ? ev.customPriceText
+        : formatPrice(calcTierPrice(ev.basePrice, tier));
+
+      document.getElementById('erm-title').textContent = ev.title;
+      document.getElementById('erm-meta').textContent = `${ev.date || ''} • ${ev.location || ''}`;
+      document.getElementById('erm-price').textContent = `${priceText} (${getTierMeta(tier).short})`;
+      document.getElementById('erm-note').value = '';
+      document.getElementById('event-reg-modal').classList.remove('hidden');
+    };
+
+    window.closeEventRegModal = () => {
+      state.selectedEventId = null;
+      document.getElementById('event-reg-modal').classList.add('hidden');
+    };
+
+    document.getElementById('event-reg-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!state.authUser || !state.selectedEventId) return;
+      const ev = state.events.find(x => x.id === state.selectedEventId);
+      if (!ev) return;
+      const btn = document.getElementById('erm-submit-btn');
+      btn.disabled = true;
+      try {
+        const tier = getUserTier();
+        const priceText = ev.customPriceText && ev.customPriceText.trim()
+          ? ev.customPriceText
+          : formatPrice(calcTierPrice(ev.basePrice, tier));
+        await addDoc(collection(db, 'eventRegistrations'), {
+          eventId: ev.id,
+          eventTitle: ev.title,
+          uid: state.authUser.uid,
+          userName: state.userProfile?.name || state.authUser.email,
+          userEmail: state.authUser.email,
+          userPhone: state.userProfile?.phone || '',
+          tierLabel: getTierMeta(tier).label,
+          priceText,
+          note: document.getElementById('erm-note').value.trim(),
+          createdAt: Date.now()
+        });
+        closeEventRegModal();
+        showToast(`Přihláška na akci „${ev.title}“ byla uložena ✓`);
+      } catch (err) {
+        showToast('Chyba při odesílání přihlášky.');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    window.cancelEventRegistration = async (regId) => {
+      try {
+        await deleteDoc(doc(db, 'eventRegistrations', regId));
+        showToast('Přihláška na akci byla zrušena.');
+      } catch (err) {
+        showToast('Nepodařilo se zrušit přihlášku.');
+      }
+    };
+
+    window.requestRewardRedemption = async (rewardId) => {
+      if (!state.authUser || !state.userProfile) return;
+      const r = state.rewards.find(x => x.id === rewardId);
+      if (!r) return;
+      try {
+        await addDoc(collection(db, 'messages'), {
+          name: state.userProfile.name || state.authUser.email,
+          email: state.authUser.email,
+          message: `[ŽÁDOST O VÝHODU ZA BODY] ${r.title} (${r.pointsCost} bodů) – Aktuální stav konta uživatele: ${state.userProfile.points || 0} b.`,
+          createdAt: Date.now()
+        });
+        showToast(`Žádost o uplatnění „${r.title}“ byla odeslána administrátorovi.`);
+      } catch (err) {
+        showToast('Nepodařilo se odeslat žádost o výhodu.');
+      }
+    };
+
+    document.getElementById('contact-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('cf-name').value.trim();
+      const email = document.getElementById('cf-email').value.trim();
+      const message = document.getElementById('cf-msg').value.trim();
+      const btn = document.getElementById('cf-submit-btn');
+      btn.disabled = true;
+      try {
+        await addDoc(collection(db, 'messages'), { name, email, message, createdAt: Date.now() });
+        const subj = encodeURIComponent(`Dotaz z aplikace TAURUS CZ – ${name}`);
+        const body = encodeURIComponent(`Od: ${name} (${email})\n\n${message}`);
+        window.location.href = `mailto:${state.settings.email}?cc=${SUPER_ADMIN_EMAIL}&subject=${subj}&body=${body}`;
+        document.getElementById('contact-form').reset();
+        showToast('Dotaz byl uložen a otevřen v e-mailovém klientu (v kopii na admina).');
+      } catch (err) {
+        showToast('Chyba při ukládání dotazu.');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // ==================== ADMIN PANEL (6 ZÁLOŽEK) ====================
+    window.openAdminPanel = () => {
+      if (!isStaff()) return;
+      state.adminOpen = true;
+      document.getElementById('admin-role-badge').textContent = isSuperAdmin()
+        ? `Hlavní Admin (${SUPER_ADMIN_EMAIL})`
+        : `Co-Admin (${state.authUser?.email || ''})`;
+      document.getElementById('admin-overlay').classList.remove('hidden');
+      setAdminTab(state.activeAdminTab || 'users');
+    };
+
+    window.closeAdminPanel = () => {
+      state.adminOpen = false;
+      document.getElementById('admin-overlay').classList.add('hidden');
+    };
+
+    window.setAdminTab = (tab) => {
+      state.activeAdminTab = tab;
+      document.querySelectorAll('.admintab-btn').forEach(btn => {
+        const active = btn.getAttribute('data-admintab') === tab;
+        btn.className = `admintab-btn px-3.5 py-1.5 text-xs font-semibold rounded-xl border whitespace-nowrap transition ${active ? 'bg-brand-red text-white border-brand-red' : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300'}`;
+      });
+      renderAdminContent();
+    };
+
+    document.querySelectorAll('.admintab-btn').forEach(btn => {
+      btn.addEventListener('click', () => setAdminTab(btn.getAttribute('data-admintab')));
+    });
+
+    function renderAdminContent() {
+      const box = document.getElementById('admin-content');
+      if (!box || !isStaff()) return;
+      const t = state.activeAdminTab;
+      if (t === 'users') renderAdminUsers(box);
+      else if (t === 'points') renderAdminPoints(box);
+      else if (t === 'events') renderAdminEvents(box);
+      else if (t === 'news') renderAdminNews(box);
+      else if (t === 'shop') renderAdminShop(box);
+      else if (t === 'contacts') renderAdminContacts(box);
+    }
+
+    // 1. ČLENOVÉ & SCHVALOVÁNÍ
+    function renderAdminUsers(box) {
+      const pending = state.allUsers.filter(u => !u.approved);
+      box.innerHTML = `
+        <div class="app-card p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-display font-bold text-lg text-brand-dark">Správa uživatelů &amp; schvalování (${state.allUsers.length})</h2>
+              <p class="text-xs text-slate-500">Čeká na schválení: <strong class="text-brand-red">${pending.length}</strong>. Schválením aktivujete cenovou kategorii dle data narození a členství.</p>
+            </div>
+          </div>
+          <div class="space-y-3">
+            ${state.allUsers.map(u => {
+              const taurus = isTaurusDob(u.dob);
+              const tier = getUserTier(u);
+              const isMain = (u.email || '').toLowerCase() === SUPER_ADMIN_EMAIL.toLowerCase();
+              return `
+                <div class="p-4 rounded-2xl border ${!u.approved ? 'bg-amber-50/70 border-amber-200' : 'bg-slate-50/70 border-slate-200'} flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                  <div class="space-y-1 text-xs sm:text-sm">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <strong class="font-display text-brand-dark">${esc(u.name || 'Bez jména')}</strong>
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${u.approved ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-200 text-amber-900'}">${u.approved ? 'Schváleno' : 'Čeká na schválení'}</span>
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white border border-slate-200 text-slate-700">${getTierMeta(tier).short}</span>
+                      ${u.isCoAdmin ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-brand-dark text-white">Co-Admin</span>' : ''}
+                      ${isMain ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-brand-red text-white">Hlavní Admin</span>' : ''}
+                    </div>
+                    <div class="text-xs text-slate-500">
+                      ${esc(u.email)} • ${esc(u.phone || 'bez telefonu')} • Narození: <strong>${formatDateCz(u.dob)}</strong> (${taurus ? '♉ Býk' : 'Nebýk'}) • Body: <strong>${u.points || 0}</strong>
+                    </div>
+                    ${u.wantMember && !u.memberApproved ? '<div class="text-xs font-semibold text-brand-red">★ Žádá o členství v TAURUS CZ z.s.</div>' : ''}
+                  </div>
+                  ${!isMain ? `
+                    <div class="flex flex-wrap gap-2">
+                      <button onclick="adminToggleUserField('${esc(u.uid)}','approved',${!u.approved})" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${u.approved ? 'bg-white border border-slate-300 text-slate-700' : 'bg-emerald-600 text-white'}">
+                        ${u.approved ? 'Zrušit schválení' : '✓ Schválit účet'}
+                      </button>
+                      <button onclick="adminToggleUserField('${esc(u.uid)}','memberApproved',${!u.memberApproved})" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${u.memberApproved ? 'bg-brand-red text-white' : 'bg-white border border-brand-redBorder text-brand-red'}">
+                        ${u.memberApproved ? 'Člen TAURUS ✓' : '+ Potvrdit členství'}
+                      </button>
+                      ${isSuperAdmin() ? `
+                        <button onclick="adminToggleUserField('${esc(u.uid)}','isCoAdmin',${!u.isCoAdmin})" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${u.isCoAdmin ? 'bg-brand-dark text-white' : 'bg-white border border-slate-300 text-slate-700'}">
+                          ${u.isCoAdmin ? 'Odebrat Co-Admin' : '+ Co-Admin'}
+                        </button>
+                      ` : ''}
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    window.adminToggleUserField = async (uid, field, value) => {
+      try {
+        const payload = { [field]: value };
+        if (field === 'memberApproved' && value === true) payload.approved = true;
+        await updateDoc(doc(db, 'users', uid), payload);
+        showToast('Změna u uživatele byla uložena.');
+      } catch (err) {
+        showToast('Chyba při ukládání změny.');
+      }
+    };
+
+    // 2. BODY & VÝHODY
+    function renderAdminPoints(box) {
+      const usersOpts = state.allUsers.map(u => `<option value="${esc(u.uid)}">${esc(u.name || u.email)} (${u.points || 0} b.)</option>`).join('');
+      const editR = editingIds.reward ? state.rewards.find(r => r.id === editingIds.reward) : null;
+
+      box.innerHTML = `
+        <div class="grid lg:grid-cols-2 gap-5">
+          <!-- Připsat body / čerpání -->
+          <div class="app-card p-5 space-y-4">
+            <h2 class="font-display font-bold text-lg text-brand-dark">Připsat body nebo zaznamenat čerpání</h2>
+            <div class="space-y-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Vyberte člena</label>
+                <select id="adm-pts-uid" onchange="renderAdminSelectedUserHistory()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm">
+                  ${usersOpts}
+                </select>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="adminFillPoints(10,'Účast na akci Spolku')" class="px-2.5 py-1.5 bg-brand-redSoft text-brand-red rounded-lg text-xs font-bold">+10 b. Účast</button>
+                <button type="button" onclick="adminFillPoints(50,'Pomoc na akci Spolku')" class="px-2.5 py-1.5 bg-brand-redSoft text-brand-red rounded-lg text-xs font-bold">+50 b. Pomoc</button>
+                <button type="button" onclick="adminFillPoints(1,'Schválený příspěvek na FB')" class="px-2.5 py-1.5 bg-brand-redSoft text-brand-red rounded-lg text-xs font-bold">+1 b. FB příspěvek</button>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Počet bodů</label>
+                  <input type="number" id="adm-pts-amount" value="10" min="1" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Datum</label>
+                  <input type="date" id="adm-pts-date" value="${todayIso()}" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm">
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Důvod / název výhody</label>
+                <input type="text" id="adm-pts-reason" placeholder="např. Účast na Zimním srazu" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm">
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button onclick="adminSubmitPoints('earn')" class="py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl transition">+ Připsat body</button>
+                <button onclick="adminSubmitPoints('redeem')" class="py-2.5 bg-brand-red hover:bg-brand-redHover text-white text-xs font-semibold rounded-xl transition">- Zapsat čerpání</button>
+              </div>
+            </div>
+            <div id="adm-pts-user-history" class="pt-3 border-t border-slate-100 space-y-2"></div>
+          </div>
+
+          <!-- Správa výhod za body -->
+          <div class="app-card p-5 space-y-4">
+            <h2 class="font-display font-bold text-lg text-brand-dark">${editR ? 'Upravit výhodu' : 'Přidat výhodu za body'}</h2>
+            <form onsubmit="adminSaveReward(event)" class="space-y-2.5">
+              <div class="grid grid-cols-2 gap-2.5">
+                <input type="text" id="adm-rw-title" required value="${esc(editR?.title || '')}" placeholder="Název (např. Sleva 15 %)" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm">
+                <input type="number" id="adm-rw-cost" required value="${esc(editR?.pointsCost || 100)}" placeholder="Bodů" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm">
+              </div>
+              <input type="text" id="adm-rw-cat" value="${esc(editR?.category || 'E-shop')}" placeholder="Kategorie (E-shop / Akce)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm">
+              <input type="text" id="adm-rw-desc" value="${esc(editR?.description || '')}" placeholder="Krátký popis výhody" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm">
+              <div class="flex gap-2">
+                <button type="submit" class="px-4 py-2 bg-brand-dark text-white text-xs font-semibold rounded-xl">${editR ? 'Uložit změny' : '+ Přidat výhodu'}</button>
+                ${editR ? `<button type="button" onclick="editingIds.reward=null;renderAdminContent()" class="px-3 py-2 bg-slate-100 text-xs font-semibold rounded-xl">Zrušit</button>` : ''}
+              </div>
+            </form>
+            <div class="divide-y divide-slate-100 pt-2">
+              ${state.rewards.map(r => `
+                <div class="py-2.5 flex items-center justify-between gap-2 text-xs">
+                  <div>
+                    <strong class="text-brand-dark">${esc(r.title)}</strong> <span class="text-brand-red font-bold">(${r.pointsCost} b.)</span>
+                    <div class="text-slate-500">${esc(r.category || '')} • ${esc(r.description || '')}</div>
+                  </div>
+                  <div class="flex gap-1.5 shrink-0">
+                    <button onclick="editingIds.reward='${esc(r.id)}';renderAdminContent()" class="px-2 py-1 bg-slate-100 rounded-lg font-semibold">Upravit</button>
+                    <button onclick="adminDeleteDoc('rewards','${esc(r.id)}')" class="px-2 py-1 bg-red-50 text-brand-red rounded-lg font-semibold">Smazat</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+      renderAdminSelectedUserHistory();
+    }
+
+    window.adminFillPoints = (amt, reason) => {
+      document.getElementById('adm-pts-amount').value = amt;
+      document.getElementById('adm-pts-reason').value = reason;
+    };
+
+    window.renderAdminSelectedUserHistory = () => {
+      const sel = document.getElementById('adm-pts-uid');
+      const box = document.getElementById('adm-pts-user-history');
+      if (!sel || !box) return;
+      const u = state.allUsers.find(x => x.uid === sel.value);
+      if (!u) { box.innerHTML = ''; return; }
+      const h = Array.isArray(u.pointsHistory) ? u.pointsHistory : [];
+      const red = Array.isArray(u.redemptions) ? u.redemptions : [];
+      box.innerHTML = `
+        <div class="text-xs font-bold text-slate-600">Historie uživatele ${esc(u.name || u.email)} (celkem ${u.points || 0} b.):</div>
+        <div class="max-h-48 overflow-y-auto space-y-1.5 text-xs">
+          ${h.map((item, idx) => `
+            <div class="flex items-center justify-between bg-slate-50 px-2.5 py-1.5 rounded-lg">
+              <span><strong>+${item.amount} b.</strong> • ${esc(item.reason)} (${formatDateCz(item.date)})</span>
+              <button onclick="adminRemovePointEntry('${esc(u.uid)}','earn',${idx})" class="text-brand-red font-semibold">×</button>
+            </div>
+          `).join('')}
+          ${red.map((item, idx) => `
+            <div class="flex items-center justify-between bg-red-50/70 px-2.5 py-1.5 rounded-lg">
+              <span><strong class="text-brand-red">-${item.amount} b.</strong> • ${esc(item.title)} (${formatDateCz(item.date)})</span>
+              <button onclick="adminRemovePointEntry('${esc(u.uid)}','redeem',${idx})" class="text-brand-red font-semibold">×</button>
+            </div>
+          `).join('')}
+          ${!h.length && !red.length ? '<div class="text-slate-400">Zatím žádné záznamy.</div>' : ''}
+        </div>
+      `;
+    };
+
+    window.adminSubmitPoints = async (mode) => {
+      const uid = document.getElementById('adm-pts-uid')?.value;
+      const amount = Math.abs(Number(document.getElementById('adm-pts-amount')?.value) || 0);
+      const date = document.getElementById('adm-pts-date')?.value || todayIso();
+      const reason = document.getElementById('adm-pts-reason')?.value.trim();
+      const u = state.allUsers.find(x => x.uid === uid);
+      if (!u || !amount || !reason) {
+        showToast('Vyplňte člena, počet bodů i důvod.');
+        return;
+      }
+      try {
+        const curPts = Number(u.points) || 0;
+        const hist = Array.isArray(u.pointsHistory) ? [...u.pointsHistory] : [];
+        const red = Array.isArray(u.redemptions) ? [...u.redemptions] : [];
+        if (mode === 'earn') {
+          hist.push({ amount, reason, date });
+          await updateDoc(doc(db, 'users', uid), { points: curPts + amount, pointsHistory: hist });
+          showToast(`Připsáno +${amount} bodů uživateli ${u.name || u.email}.`);
+        } else {
+          red.push({ amount, title: reason, date });
+          await updateDoc(doc(db, 'users', uid), { points: Math.max(0, curPts - amount), redemptions: red });
+          showToast(`Zapsáno čerpání -${amount} bodů.`);
+        }
+      } catch (err) {
+        showToast('Chyba při úpravě bodů.');
+      }
+    };
+
+    window.adminRemovePointEntry = async (uid, mode, idx) => {
+      const u = state.allUsers.find(x => x.uid === uid);
+      if (!u) return;
+      try {
+        let curPts = Number(u.points) || 0;
+        if (mode === 'earn') {
+          const hist = [...(u.pointsHistory || [])];
+          const [removed] = hist.splice(idx, 1);
+          curPts = Math.max(0, curPts - (Number(removed?.amount) || 0));
+          await updateDoc(doc(db, 'users', uid), { points: curPts, pointsHistory: hist });
+        } else {
+          const red = [...(u.redemptions || [])];
+          const [removed] = red.splice(idx, 1);
+          curPts = curPts + (Number(removed?.amount) || 0);
+          await updateDoc(doc(db, 'users', uid), { points: curPts, redemptions: red });
+        }
+        showToast('Záznam byl odstraněn a body přepočítány.');
+      } catch (err) {
+        showToast('Chyba při mazání záznamu.');
+      }
+    };
+
+    window.adminSaveReward = async (e) => {
+      e.preventDefault();
+      const data = {
+        title: document.getElementById('adm-rw-title').value.trim(),
+        pointsCost: Number(document.getElementById('adm-rw-cost').value) || 0,
+        category: document.getElementById('adm-rw-cat').value.trim() || 'Výhoda',
+        description: document.getElementById('adm-rw-desc').value.trim()
+      };
+      try {
+        if (editingIds.reward) {
+          await setDoc(doc(db, 'rewards', editingIds.reward), data, { merge: true });
+          editingIds.reward = null;
+        } else {
+          await addDoc(collection(db, 'rewards'), data);
+        }
+        showToast('Výhoda byla uložena.');
+        renderAdminContent();
+      } catch (err) {
+        showToast('Chyba při ukládání výhody.');
+      }
+    };
+
+    // 3. AKCE & PŘIHLÁŠKY
+    function renderAdminEvents(box) {
+      const ed = editingIds.event ? state.events.find(e => e.id === editingIds.event) : null;
+      box.innerHTML = `
+        <div class="space-y-5">
+          <div class="app-card p-5 space-y-3">
+            <h2 class="font-display font-bold text-lg text-brand-dark">${ed ? 'Upravit akci' : 'Přidat novou akci'}</h2>
+            <form onsubmit="adminSaveEvent(event)" class="grid sm:grid-cols-2 gap-3">
+              <input type="text" id="adm-ev-title" required value="${esc(ed?.title || '')}" placeholder="Název akce *" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm">
+              <input type="text" id="adm-ev-date" required value="${esc(ed?.date || '')}" placeholder="Termín (např. 23.–25. 4. 2027)" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm">
+              <input type="text" id="adm-ev-loc" value="${esc(ed?.location || '')}" placeholder="Místo konání" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm">
+              <select id="adm-ev-status" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm">
+                <option value="upcoming" ${(ed?.status || 'upcoming') === 'upcoming' ? 'selected' : ''}>Připravovaná</option>
+                <option value="past" ${ed?.status === 'past' ? 'selected' : ''}>Proběhlá</option>
+              </select>
+              <input type="number" id="adm-ev-price" value="${esc(ed?.basePrice ?? 0)}" placeholder="Základní cena (Kč pro člena)" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm">
+              <input type="text" id="adm-ev-custom" value="${esc(ed?.customPriceText || '')}" placeholder="Vlastní text ceny (např. Cena dle typu ubytování)" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm">
+              <textarea id="adm-ev-desc" rows="2" placeholder="Popis akce" class="sm:col-span-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm">${esc(ed?.description || '')}</textarea>
+              <div class="sm:col-span-2 flex gap-2">
+                <button type="submit" class="px-5 py-2 bg-brand-red text-white text-xs font-semibold rounded-xl">${ed ? 'Uložit akci' : '+ Přidat akci'}</button>
+                ${ed ? `<button type="button" onclick="editingIds.event=null;renderAdminContent()" class="px-4 py-2 bg-slate-100 text-xs font-semibold rounded-xl">Zrušit</button>` : ''}
+              </div>
+            </form>
+          </div>
+
+          <div class="app-card p-5 space-y-3">
+            <h3 class="font-display font-bold text-base text-brand-dark">Seznam akcí (${state.events.length})</h3>
+            <div class="divide-y divide-slate-100">
+              ${state.events.map(ev => {
+                const regs = state.allEventRegs.filter(r => r.eventId === ev.id);
+                return `
+                  <div class="py-3 space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div class="text-sm">
+                        <strong class="text-brand-dark">${esc(ev.title)}</strong>
+                        <span class="text-xs text-slate-500"> • ${esc(ev.date)} • ${ev.status === 'past' ? 'Proběhlá' : 'Připravovaná'} • Přihlášek: <strong>${regs.length}</strong></span>
+                      </div>
+                      <div class="flex gap-1.5">
+                        <button onclick="editingIds.event='${esc(ev.id)}';renderAdminContent()" class="px-2.5 py-1 bg-slate-100 text-xs font-semibold rounded-lg">Upravit</button>
+                        <button onclick="adminDeleteDoc('events','${esc(ev.id)}')" class="px-2.5 py-1 bg-red-50 text-brand-red text-xs font-semibold rounded-lg">Smazat</button>
+                      </div>
+                    </div>
+                    ${regs.length ? `
+                      <div class="pl-3 border-l-2 border-brand-redSoft space-y-1">
+                        ${regs.map(r => `
+                          <div class="flex flex-wrap items-center justify-between gap-2 text-xs bg-slate-50 px-3 py-1.5 rounded-lg">
+                            <span><strong>${esc(r.userName)}</strong> (${esc(r.userPhone || r.userEmail)}) • ${esc(r.priceText)} ${r.note ? `• <em>${esc(r.note)}</em>` : ''}</span>
+                            <button onclick="adminDeleteDoc('eventRegistrations','${esc(r.id)}')" class="text-brand-red font-semibold">Odebrat</button>
+                          </div>
+                        `).join('')}
+                      </div>
+                    ` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    window.adminSaveEvent = async (e) => {
+      e.preventDefault();
+      const data = {
+        title: document.getElementById('adm-ev-title').value.trim(),
+        date: document.getElementById('adm-ev-date').value.trim(),
+        location: document.getElementById('adm-ev-loc').value.trim(),
+        status: document.getElementById('adm-ev-status').value,
+        basePrice: Number(document.getElementById('adm-ev-price').value) || 0,
+        customPriceText: document.getElementById('adm-ev-custom').value.trim(),
+        description: document.getElementById('adm-ev-desc').value.trim()
+      };
+      try {
+        if (editingIds.event) {
+          await setDoc(doc(db, 'events', editingIds.event), data, { merge: true });
+          editingIds.event = null;
+        } else {
+          await addDoc(collection(db, 'events'), { ...data, order: state.events.length + 1 });
+        }
+        showToast('Akce byla uložena.');
+        renderAdminContent();
+      } catch (err) {
+        showToast('Chyba při ukládání akce.');
+      }
+    };
+
+    // 4. NOVINKY & STATISTIKY
+    function renderAdminNews(box) {
+      const s = state.settings;
+      const edN = editingIds.news ? state.news.find(n => n.id === editingIds.news) : null;
+      box.innerHTML = `
+        <div class="grid lg:grid-cols-2 gap-5">
+          <div class="app-card p-5 space-y-4">
+            <h2 class="font-display font-bold text-lg text-brand-dark">Statistiky úvodní stránky &amp; Logo</h2>
+            <form onsubmit="adminSaveStats(event)" class="space-y-3">
+              <div class="grid grid-cols-3 gap-2.5">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Počet členů</label>
+                  <input type="number" id="adm-st-members" value="${esc(s.statsMembers)}" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Akcí v 2026</label>
+                  <input type="number" id="adm-st-ev26" value="${esc(s.statsEvents2026)}" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Připravovaných</label>
+                  <input type="number" id="adm-st-up" value="${esc(s.statsUpcoming)}" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm">
+                </div>
+              </div>
+              <button type="submit" class="px-5 py-2 bg-brand-red text-white text-xs font-semibold rounded-xl">Uložit statistiky</button>
+            </form>
+            <div class="pt-3 border-t border-slate-100 space-y-2">
+              <div class="text-xs font-semibold text-slate-700">Vlastní logo (PNG / SVG)</div>
+              <input type="file" accept="image/*" onchange="adminUploadLogo(this)" class="block w-full text-xs text-slate-500">
+              ${s.customLogoDataUrl ? `<button onclick="adminResetLogo()" class="text-xs font-semibold text-brand-red hover:underline">Vrátit výchozí vektorové logo Býka</button>` : ''}
+            </div>
+          </div>
+
+          <div class="app-card p-5 space-y-4">
+            <h2 class="font-display font-bold text-lg text-brand-dark">${edN ? 'Upravit novinku' : 'Přidat novinku'}</h2>
+            <form onsubmit="adminSaveNews(event)" class="space-y-2.5">
+              <input type="text" id="adm-nw-title" required value="${esc(edN?.title || '')}" placeholder="Nadpis novinky *" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm">
+              <div class="grid grid-cols-2 gap-2.5">
+                <input type="text" id="adm-nw-cat" value="${esc(edN?.category || 'Novinka')}" placeholder="Štítek (Novinka / Akce)" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm">
+                <input type="text" id="adm-nw-date" value="${esc(edN?.date || formatDateCz(todayIso()))}" placeholder="Datum" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm">
+              </div>
+              <textarea id="adm-nw-sum" rows="2" required placeholder="Text novinky" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm">${esc(edN?.summary || '')}</textarea>
+              <div class="flex gap-2">
+                <button type="submit" class="px-4 py-2 bg-brand-dark text-white text-xs font-semibold rounded-xl">${edN ? 'Uložit novinku' : '+ Přidat novinku'}</button>
+                ${edN ? `<button type="button" onclick="editingIds.news=null;renderAdminContent()" class="px-3 py-2 bg-slate-100 text-xs font-semibold rounded-xl">Zrušit</button>` : ''}
+              </div>
+            </form>
+            <div class="divide-y divide-slate-100 pt-2">
+              ${state.news.map(n => `
+                <div class="py-2.5 flex items-center justify-between gap-2 text-xs">
+                  <div><strong class="text-brand-dark">${esc(n.title)}</strong> <span class="text-slate-400">(${esc(n.date)})</span></div>
+                  <div class="flex gap-1.5 shrink-0">
+                    <button onclick="editingIds.news='${esc(n.id)}';renderAdminContent()" class="px-2 py-1 bg-slate-100 rounded-lg font-semibold">Upravit</button>
+                    <button onclick="adminDeleteDoc('news','${esc(n.id)}')" class="px-2 py-1 bg-red-50 text-brand-red rounded-lg font-semibold">Smazat</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    window.adminSaveStats = async (e) => {
+      e.preventDefault();
+      try {
+        await setDoc(doc(db, 'settings', 'main'), {
+          ...state.settings,
+          statsMembers: Number(document.getElementById('adm-st-members').value) || 0,
+          statsEvents2026: Number(document.getElementById('adm-st-ev26').value) || 0,
+          statsUpcoming: Number(document.getElementById('adm-st-up').value) || 0
+        }, { merge: true });
+        showToast('Statistiky byly uloženy.');
+      } catch (err) {
+        showToast('Chyba při ukládání statistik.');
+      }
+    };
+
+    window.adminUploadLogo = async (input) => {
+      const file = input.files?.[0];
+      if (!file) return;
+      try {
+        const dataUrl = await compressImageFile(file, 360, 0.9);
+        await setDoc(doc(db, 'settings', 'main'), { ...state.settings, customLogoDataUrl: dataUrl }, { merge: true });
+        showToast('Vlastní logo bylo nahráno.');
+      } catch (err) {
+        showToast('Nepodařilo se nahrát logo.');
+      }
+    };
+
+    window.adminResetLogo = async () => {
+      try {
+        await setDoc(doc(db, 'settings', 'main'), { ...state.settings, customLogoDataUrl: '' }, { merge: true });
+        showToast('Obnoveno výchozí logo.');
+      } catch (_) {}
+    };
+
+    window.adminSaveNews = async (e) => {
+      e.preventDefault();
+      const data = {
+        title: document.getElementById('adm-nw-title').value.trim(),
+        category: document.getElementById('adm-nw-cat').value.trim() || 'Novinka',
+        date: document.getElementById('adm-nw-date').value.trim(),
+        summary: document.getElementById('adm-nw-sum').value.trim()
+      };
+      try {
+        if (editingIds.news) {
+          await setDoc(doc(db, 'news', editingIds.news), data, { merge: true });
+          editingIds.news = null;
+        } else {
+          await addDoc(collection(db, 'news'), { ...data, createdAt: Date.now() });
+        }
+        showToast('Novinka byla uložena.');
+        renderAdminContent();
+      } catch (err) {
+        showToast('Chyba při ukládání novinky.');
+      }
+    };
+
+    // 5. BEJK SHOP
+    function renderAdminShop(box) {
+      const edS = editingIds.shop ? state.shopItems.find(s => s.id === editingIds.shop) : null;
+      const prep = state.settings.shopPreparing !== false;
+      box.innerHTML = `
+        <div class="space-y-5">
+          <div class="app-card p-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="font-display font-bold text-base text-brand-dark">Režim „Připravujeme“ v Bejk Shopu</h2>
+              <p class="text-xs text-slate-500">Když je zapnuto, zobrazuje se horní oznámení „Připravujeme“ bez tlačítka objednat.</p>
+            </div>
+            <button onclick="adminToggleShopPreparing()" class="px-4 py-2 rounded-xl text-xs font-semibold ${prep ? 'bg-brand-red text-white' : 'bg-emerald-600 text-white'}">
+              ${prep ? 'Připravujeme (Zapnuto)' : 'Ostrý provoz Shopu (Aktivní)'}
+            </button>
+          </div>
+
+          <div class="app-card p-5 space-y-3">
+            <h3 class="font-display font-bold text-lg text-brand-dark">${edS ? 'Upravit položku' : 'Přidat produkt do Shopu'}</h3>
+            <form onsubmit="adminSaveShopItem(event)" class="grid sm:grid-cols-2 gap-3">
+              <input type="text" id="adm-sh-name" required value="${esc(edS?.name || '')}" placeholder="Název produktu *" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm">
+              <input type="number" id="adm-sh-price" required value="${esc(edS?.basePrice ?? 390)}" placeholder="Základní cena (Kč pro člena)" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm">
+              <input type="text" id="adm-sh-sizes" value="${esc(edS?.sizes || '')}" placeholder="Velikosti (např. S, M, L, XL)" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm">
+              <input type="text" id="adm-sh-colors" value="${esc(edS?.colors || '')}" placeholder="Barvy (např. Černá, Bílá)" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm">
+              <input type="text" id="adm-sh-desc" value="${esc(edS?.description || '')}" placeholder="Popis produktu" class="sm:col-span-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm">
+              <div class="sm:col-span-2 flex gap-2">
+                <button type="submit" class="px-5 py-2 bg-brand-red text-white text-xs font-semibold rounded-xl">${edS ? 'Uložit změny' : '+ Přidat produkt'}</button>
+                ${edS ? `<button type="button" onclick="editingIds.shop=null;renderAdminContent()" class="px-4 py-2 bg-slate-100 text-xs font-semibold rounded-xl">Zrušit</button>` : ''}
+              </div>
+            </form>
+
+            <div class="divide-y divide-slate-100 pt-3">
+              ${state.shopItems.map(item => `
+                <div class="py-2.5 flex items-center justify-between gap-2 text-xs">
+                  <div>
+                    <strong class="text-brand-dark">${esc(item.name)}</strong> • ${formatPrice(item.basePrice)} • ${esc(item.sizes || '')} / ${esc(item.colors || '')}
+                  </div>
+                  <div class="flex gap-1.5 shrink-0">
+                    <button onclick="editingIds.shop='${esc(item.id)}';renderAdminContent()" class="px-2 py-1 bg-slate-100 rounded-lg font-semibold">Upravit</button>
+                    <button onclick="adminDeleteDoc('shopItems','${esc(item.id)}')" class="px-2 py-1 bg-red-50 text-brand-red rounded-lg font-semibold">Smazat</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    window.adminToggleShopPreparing = async () => {
+      try {
+        await setDoc(doc(db, 'settings', 'main'), { ...state.settings, shopPreparing: !(state.settings.shopPreparing !== false) }, { merge: true });
+        showToast('Režim Bejk Shopu byl aktualizován.');
+      } catch (_) {}
+    };
+
+    window.adminSaveShopItem = async (e) => {
+      e.preventDefault();
+      const data = {
+        name: document.getElementById('adm-sh-name').value.trim(),
+        basePrice: Number(document.getElementById('adm-sh-price').value) || 0,
+        sizes: document.getElementById('adm-sh-sizes').value.trim(),
+        colors: document.getElementById('adm-sh-colors').value.trim(),
+        description: document.getElementById('adm-sh-desc').value.trim(),
+        available: true
+      };
+      try {
+        if (editingIds.shop) {
+          await setDoc(doc(db, 'shopItems', editingIds.shop), data, { merge: true });
+          editingIds.shop = null;
+        } else {
+          await addDoc(collection(db, 'shopItems'), data);
+        }
+        showToast('Produkt byl uložen.');
+        renderAdminContent();
+      } catch (err) {
+        showToast('Chyba při ukládání produktu.');
+      }
+    };
+
+    // 6. KONTAKTY, RADA & DOTAZY
+    function renderAdminContacts(box) {
+      const s = state.settings;
+      const edC = editingIds.council ? state.council.find(c => c.id === editingIds.council) : null;
+      box.innerHTML = `
+        <div class="space-y-5">
+          <div class="grid lg:grid-cols-2 gap-5">
+            <div class="app-card p-5 space-y-3">
+              <h2 class="font-display font-bold text-lg text-brand-dark">Oficiální kontakty Spolku</h2>
+              <form onsubmit="adminSaveContacts(event)" class="space-y-2.5 text-sm">
+                <input type="text" id="adm-ct-name" value="${esc(s.clubName)}" placeholder="Název spolku" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                <div class="grid grid-cols-2 gap-2.5">
+                  <input type="text" id="adm-ct-ico" value="${esc(s.ico)}" placeholder="IČO" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                  <input type="text" id="adm-ct-founded" value="${esc(s.founded)}" placeholder="Datum vzniku" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                </div>
+                <input type="text" id="adm-ct-seat" value="${esc(s.seat)}" placeholder="Sídlo" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                <div class="grid grid-cols-2 gap-2.5">
+                  <input type="text" id="adm-ct-web" value="${esc(s.web)}" placeholder="Web" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                  <input type="email" id="adm-ct-email" value="${esc(s.email)}" placeholder="E-mail" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                </div>
+                <input type="text" id="adm-ct-bank" value="${esc(s.bankAccount)}" placeholder="Transparentní účet" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                <input type="url" id="adm-ct-bankurl" value="${esc(s.bankUrl)}" placeholder="URL výpisu Fio" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                <button type="submit" class="px-5 py-2 bg-brand-red text-white text-xs font-semibold rounded-xl">Uložit kontakty</button>
+              </form>
+            </div>
+
+            <div class="app-card p-5 space-y-3">
+              <h2 class="font-display font-bold text-lg text-brand-dark">${edC ? 'Upravit člena Rady' : 'Přidat člena Rady'}</h2>
+              <form onsubmit="adminSaveCouncil(event)" class="space-y-2.5 text-sm">
+                <div class="grid grid-cols-2 gap-2.5">
+                  <input type="text" id="adm-co-name" required value="${esc(edC?.name || '')}" placeholder="Jméno *" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                  <input type="text" id="adm-co-role" required value="${esc(edC?.role || '')}" placeholder="Funkce *" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <input type="email" id="adm-co-email" value="${esc(edC?.email || '')}" placeholder="E-mail" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                  <input type="tel" id="adm-co-phone" value="${esc(edC?.phone || '')}" placeholder="Telefon" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                </div>
+                <input type="text" id="adm-co-bio" value="${esc(edC?.bio || '')}" placeholder="Krátký popis" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                <div>
+                  <label class="block text-xs text-slate-500 mb-1">Fotka člena Rady (volitelné)</label>
+                  <input type="file" id="adm-co-photo" accept="image/*" class="block w-full text-xs text-slate-500">
+                </div>
+                <div class="flex gap-2">
+                  <button type="submit" class="px-4 py-2 bg-brand-dark text-white text-xs font-semibold rounded-xl">${edC ? 'Uložit změny' : '+ Přidat člena Rady'}</button>
+                  ${edC ? `<button type="button" onclick="editingIds.council=null;renderAdminContent()" class="px-3 py-2 bg-slate-100 text-xs font-semibold rounded-xl">Zrušit</button>` : ''}
+                </div>
+              </form>
+              <div class="divide-y divide-slate-100 pt-2">
+                ${state.council.map(c => `
+                  <div class="py-2 flex items-center justify-between gap-2 text-xs">
+                    <div><strong>${esc(c.name)}</strong> • ${esc(c.role)}</div>
+                    <div class="flex gap-1.5">
+                      <button onclick="editingIds.council='${esc(c.id)}';renderAdminContent()" class="px-2 py-1 bg-slate-100 rounded-lg font-semibold">Upravit</button>
+                      <button onclick="adminDeleteDoc('council','${esc(c.id)}')" class="px-2 py-1 bg-red-50 text-brand-red rounded-lg font-semibold">Smazat</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Příchozí zprávy & žádosti o výhody -->
+          <div class="app-card p-5 space-y-3">
+            <h3 class="font-display font-bold text-base text-brand-dark">Příchozí dotazy a žádosti o výhody (${state.messages.length})</h3>
+            ${state.messages.length ? `
+              <div class="divide-y divide-slate-100">
+                ${state.messages.map(m => `
+                  <div class="py-3 flex flex-wrap items-start justify-between gap-3 text-xs sm:text-sm">
+                    <div class="space-y-0.5">
+                      <div class="font-semibold text-brand-dark">${esc(m.name)} <span class="text-slate-400 font-normal">(${esc(m.email)})</span></div>
+                      <p class="text-slate-600">${esc(m.message)}</p>
+                    </div>
+                    <button onclick="adminDeleteDoc('messages','${esc(m.id)}')" class="px-2.5 py-1 bg-red-50 text-brand-red text-xs font-semibold rounded-lg">Smazat</button>
+                  </div>
+                `).join('')}
+              </div>
+            ` : '<p class="text-xs text-slate-400">Žádné příchozí zprávy.</p>'}
+          </div>
+        </div>
+      `;
+    }
+
+    window.adminSaveContacts = async (e) => {
+      e.preventDefault();
+      try {
+        await setDoc(doc(db, 'settings', 'main'), {
+          ...state.settings,
+          clubName: document.getElementById('adm-ct-name').value.trim(),
+          ico: document.getElementById('adm-ct-ico').value.trim(),
+          founded: document.getElementById('adm-ct-founded').value.trim(),
+          seat: document.getElementById('adm-ct-seat').value.trim(),
+          web: document.getElementById('adm-ct-web').value.trim(),
+          email: document.getElementById('adm-ct-email').value.trim(),
+          bankAccount: document.getElementById('adm-ct-bank').value.trim(),
+          bankUrl: document.getElementById('adm-ct-bankurl').value.trim()
+        }, { merge: true });
+        showToast('Kontakty byly uloženy.');
+      } catch (err) {
+        showToast('Chyba při ukládání kontaktů.');
+      }
+    };
+
+    window.adminSaveCouncil = async (e) => {
+      e.preventDefault();
+      const existing = editingIds.council ? state.council.find(c => c.id === editingIds.council) : null;
+      let photoDataUrl = existing?.photoDataUrl || '';
+      const file = document.getElementById('adm-co-photo')?.files?.[0];
+      if (file) {
+        try { photoDataUrl = await compressImageFile(file, 240, 0.8); } catch (_) {}
+      }
+      const data = {
+        name: document.getElementById('adm-co-name').value.trim(),
+        role: document.getElementById('adm-co-role').value.trim(),
+        email: document.getElementById('adm-co-email').value.trim(),
+        phone: document.getElementById('adm-co-phone').value.trim(),
+        bio: document.getElementById('adm-co-bio').value.trim(),
+        photoDataUrl,
+        order: existing?.order || state.council.length + 1
+      };
+      try {
+        if (editingIds.council) {
+          await setDoc(doc(db, 'council', editingIds.council), data, { merge: true });
+          editingIds.council = null;
+        } else {
+          await addDoc(collection(db, 'council'), data);
+        }
+        showToast('Člen Rady byl uložen.');
+        renderAdminContent();
+      } catch (err) {
+        showToast('Chyba při ukládání člena Rady.');
+      }
+    };
+
+    window.adminDeleteDoc = async (colName, docId) => {
+      const key = `${colName}:${docId}`;
+      if (pendingConfirmKey !== key) {
+        pendingConfirmKey = key;
+        showToast('Pro potvrzení smazání klikněte na tlačítko Smazat ještě jednou.');
+        setTimeout(() => { if (pendingConfirmKey === key) pendingConfirmKey = null; }, 4000);
+        return;
+      }
+      pendingConfirmKey = null;
+      try {
+        await deleteDoc(doc(db, colName, docId));
+        showToast('Položka byla smazána.');
+      } catch (err) {
+        showToast('Chyba při mazání položky.');
+      }
+    };
+
+    // ==================== PWA INSTALACE ====================
+    function isStandaloneMode() {
+      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+
+    // Generátor PNG ikony s pevným bílým pozadím (jen pro náhled a stažení ikon pro GitHub)
+    function generateBullIconDataUrl(size) {
+      return new Promise((resolve) => {
+        const canvas = document.createElement('canvas');
+        canvas.width = size; canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, size, size);
+        const img = new Image();
+        img.onload = () => {
+          const box = size * 0.76;
+          const r = Math.min(box / img.width, box / img.height);
+          ctx.drawImage(img, (size - img.width * r) / 2, (size - img.height * r) / 2, img.width * r, img.height * r);
+          resolve(canvas.toDataURL('image/png'));
+        };
+        img.onerror = () => resolve(canvas.toDataURL('image/png'));
+        if (state.settings.customLogoDataUrl) {
+          img.src = state.settings.customLogoDataUrl;
+        } else {
+          img.src = URL.createObjectURL(new Blob([DEFAULT_BULL_SVG('#111318').trim()], { type: 'image/svg+xml;charset=utf-8' }));
+        }
+      });
+    }
+
+    async function setupPWA() {
+      try {
+        pwaPreviewDataUrl = await generateBullIconDataUrl(512);
+        const previewEl = document.getElementById('pwa-preview-img');
+        if (previewEl) previewEl.src = pwaPreviewDataUrl;
+      } catch (_) {}
+      updatePwaInstallUI();
+    }
+
+    // Registrace statického Service Workeru pro Android/PC PWA
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+      });
+    }
+
+    function updatePwaInstallUI() {
+      const btn = document.getElementById('pwa-install-btn');
+      if (btn && isStandaloneMode()) {
+        btn.disabled = true;
+        btn.textContent = 'Aplikace je nainstalována na ploše ✓';
+        btn.className = 'w-full sm:w-auto shrink-0 px-5 py-2.5 bg-emerald-600 text-white font-semibold text-sm rounded-xl cursor-default shadow-sm';
+      }
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      const btn = document.getElementById('pwa-install-btn');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Aplikace je nainstalována na ploše ✓';
+        btn.className = 'w-full sm:w-auto shrink-0 px-5 py-2.5 bg-emerald-600 text-white font-semibold text-sm rounded-xl cursor-default shadow-sm';
+      }
+      showToast('Aplikace TAURUS CZ byla nainstalována na plochu ✓');
+    });
+
+    window.handlePwaInstallClick = async () => {
+      if (isStandaloneMode()) return;
+      const ua = navigator.userAgent || '';
+      const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+      if (!isIOS && deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          deferredInstallPrompt = null;
+        }
+        return;
+      }
+
+      setPwaGuideTab(isIOS ? 'ios' : (/Android/i.test(ua) ? 'android' : 'desktop'));
+      document.getElementById('pwa-install-modal').classList.remove('hidden');
+    };
+
+    window.closePwaModal = () => document.getElementById('pwa-install-modal').classList.add('hidden');
+
+    window.setPwaGuideTab = (dev) => {
+      ['android', 'ios', 'desktop'].forEach(t => {
+        document.getElementById(`pwa-tab-${t}`).className = `py-1.5 text-xs font-semibold rounded-lg transition ${t === dev ? 'bg-white text-brand-dark shadow-sm' : 'text-slate-500'}`;
+      });
+      const map = {
+        ios: `
+          <div class="space-y-2.5 text-xs sm:text-sm">
+            <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-medium">
+              Pozor: Na iPhonu a iPadu je nutné stránku otevřít v prohlížeči <strong>Safari</strong>.
+            </div>
+            <ol class="list-decimal pl-5 space-y-1.5">
+              <li>Klepněte na ikonu <strong>Sdílet</strong> (čtvereček se šipkou nahoru) dole na liště.</li>
+              <li>Sjeďte níže a zvolte <strong>„Přidat na plochu“</strong>.</li>
+              <li>Vpravo nahoře potvrďte tlačítkem <strong>„Přidat“</strong>.</li>
+            </ol>
+          </div>
+        `,
+        android: `
+          <ol class="list-decimal pl-5 space-y-1.5 text-xs sm:text-sm">
+            <li>Otevřete stránku v prohlížeči <strong>Chrome</strong> (nebo Samsung Internet).</li>
+            <li>Klepněte na <strong>Menu (⋮)</strong> vpravo nahoře.</li>
+            <li>Zvolte <strong>„Nainstalovat aplikaci“</strong> (nebo „Přidat na plochu“) a potvrďte.</li>
+          </ol>
+        `,
+        desktop: `
+          <ol class="list-decimal pl-5 space-y-1.5 text-xs sm:text-sm">
+            <li>V pravé části adresního řádku (Chrome / Edge) klikněte na ikonu <strong>Instalovat</strong>.</li>
+            <li>Potvrďte tlačítkem <strong>„Nainstalovat“</strong> – aplikace se přidá na plochu i do menu.</li>
+          </ol>
+        `
+      };
+      document.getElementById('pwa-guide-content').innerHTML = map[dev];
+    };
+
+    window.downloadPwaIcon = async (size, filename) => {
+      const url = await generateBullIconDataUrl(size);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+    };
+
+    // Start aplikace
+    subscribePublicCollections();
+    renderAll();
+    setupPWA();
+  </script>
+</body>
+</html>
